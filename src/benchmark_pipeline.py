@@ -1,7 +1,7 @@
 """Checkpoint 4: repeat the existing pipeline and preserve real execution evidence.
 
 No third-party dependency beyond the existing pipeline's PySpark installation.
-The supported experiment changes only spark.sql.shuffle.partitions.
+Supported experiments: shuffle partitions, or a verified distinct-to-count rewrite.
 """
 import argparse
 import csv
@@ -16,6 +16,43 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
+
+
+UNIQUE_USER_CHANGES = (
+    ('F.countDistinct("userId").alias("user_count")', 'F.count("*").alias("user_count")'),
+    ('user_count=countDistinct(userId).',
+     'user_count=count(*) (uniqueness(userId,movieId) đã được kiểm tra).'),
+)
+
+
+def verify_unique_user_change(root, reference):
+    """Reversing ONLY the approved rewrite must recover exact baseline bytes."""
+    source = (root / "src" / "pipeline.py").read_bytes()
+    restored = source
+    for old, new in UNIQUE_USER_CHANGES:
+        old, new = old.encode("utf-8"), new.encode("utf-8")
+        if restored.count(new) != 1:
+            raise ValueError("Pipeline does not contain exactly the approved E01 changes")
+        restored = restored.replace(new, old, 1)
+    if hashlib.sha256(restored).hexdigest() != reference["controls"]["code_sha256"]["pipeline.py"]:
+        raise ValueError("Pipeline has changes beyond E01, or line endings differ from baseline")
+    quality = (root / "src" / "quality_report.py").read_bytes()
+    if hashlib.sha256(quality).hexdigest() != reference["controls"]["code_sha256"]["quality_report.py"]:
+        raise ValueError("quality_report.py changed relative to baseline")
+    return hashlib.sha256(source).hexdigest()
+
+
+def compare_controls(reference, current, experiment, approved_hash=None):
+    before, after = json.loads(json.dumps(reference)), json.loads(json.dumps(current))
+    if experiment == "unique-user-count":
+        if after["code_sha256"]["pipeline.py"] != approved_hash:
+            return False
+        # The only permitted source change was verified by reconstructing baseline.
+        after["code_sha256"]["pipeline.py"] = before["code_sha256"]["pipeline.py"]
+    else:
+        before["environment"].pop("shuffle_partitions")
+        after["environment"].pop("shuffle_partitions")
+    return before == after
 
 
 def dump(path, value):
@@ -121,6 +158,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", required=True)
     parser.add_argument("--label", choices=["baseline", "after"], default="baseline")
+    parser.add_argument("--experiment", choices=["shuffle", "unique-user-count"], default="shuffle")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--warmup-runs", type=int, default=1)
     parser.add_argument("--shuffle-partitions", type=int, default=200)
@@ -144,6 +182,16 @@ def main():
         parser.error("Reference must be a successful baseline batch")
     if ref and (ref.get("warmup_runs") != args.warmup_runs or ref.get("demo") != args.demo):
         parser.error("Before/after must use the same warm-up policy and FULL/DEMO scope")
+    approved_hash = None
+    if args.experiment == "unique-user-count":
+        if args.label != "after" or ref is None:
+            parser.error("unique-user-count requires --label after and --reference")
+        if args.shuffle_partitions != ref["shuffle_partitions"]:
+            parser.error("E01 must preserve the baseline shuffle partition setting")
+        try:
+            approved_hash = verify_unique_user_change(root, ref)
+        except ValueError as error:
+            parser.error(str(error))
     batch_id = args.label + "_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     if args.demo:
         batch_id = "demo_" + batch_id
@@ -157,6 +205,7 @@ def main():
     if report.exists():
         shutil.copy2(report, target / "checkpoint3_before_measurement.md")
     batch = {"status": "running", "label": args.label, "demo": args.demo,
+             "experiment": args.experiment, "approved_pipeline_sha256": approved_hash,
              "git_commit": git(root, "rev-parse", "HEAD"),
              "git_status": git(root, "status", "--short", "--untracked-files=no"),
              "cache_note": args.cache_note, "warmup_runs": args.warmup_runs,
@@ -216,11 +265,8 @@ def main():
                 raise RuntimeError("Input/code/environment/output changed within this batch")
             expected = current
             if ref:
-                before = json.loads(json.dumps(ref["controls"]))
-                after = json.loads(json.dumps(controls))
-                before["environment"].pop("shuffle_partitions")
-                after["environment"].pop("shuffle_partitions")
-                assertions = {"same_input_code_resources": before == after,
+                assertions = {"same_controls_except_declared_change": compare_controls(
+                                  ref["controls"], controls, args.experiment, approved_hash),
                               **{key: ref["correctness"][key] == value for key, value in correctness.items()}}
                 dump(saved / "assertions.json", assertions)
                 if not all(assertions.values()):

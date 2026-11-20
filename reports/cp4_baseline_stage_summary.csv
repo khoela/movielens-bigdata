@@ -1,0 +1,10 @@
+﻿run,sql_execution_id,operation,stage_ids,stage_wall_sum_seconds,shuffle_write_MB,disk_spill_MB
+run_01,4,clean_ratings dedup,8;10,140.832,387.773,575.268
+run_01,6,ratings uniqueness check,15;17;20,61.452,255.704,436.943
+run_01,14,movie_stats aggregation,44;46;49,149.361,623.809,557.313
+run_02,4,clean_ratings dedup,8;10,142.181,387.773,575.268
+run_02,6,ratings uniqueness check,15;17;20,90.377,255.704,436.943
+run_02,14,movie_stats aggregation,44;46;49,210.726,623.809,558.267
+run_03,4,clean_ratings dedup,8;10,166.679,387.773,575.268
+run_03,6,ratings uniqueness check,15;17;20,60.814,255.704,436.943
+run_03,14,movie_stats aggregation,46;44;49,188.661,623.809,558.267

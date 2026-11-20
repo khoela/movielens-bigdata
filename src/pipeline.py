@@ -128,7 +128,7 @@ lưu unmatched riêng; KPI và preview xếp hạng chỉ dùng matched.
 
 ## Slide 5 Aggregation và output
 Group keys: movieId, title, genres. Grain: một phim có ít nhất một rating matched.
-Metrics: rating_count=count(*), avg_rating=avg(rating), user_count=countDistinct(userId).
+Metrics: rating_count=count(*), avg_rating=avg(rating), user_count=count(*) (uniqueness(userId,movieId) đã được kiểm tra).
 Số phim trong movie_stats: {a['movie_stats_rows']}.
 Tổng rating_count: {a['total_rating_count']}, phải bằng matched_rows={j['matched_rows']}.
 Ngưỡng xếp hạng: rating_count >= {summary['parameters']['min_ratings']}.
@@ -303,7 +303,7 @@ def run(args):
         stats = (
             enriched.filter(F.col("has_metadata")).groupBy("movieId", "title", "genres")
             .agg(F.count("*").alias("rating_count"), F.avg("rating").alias("avg_rating"),
-                 F.countDistinct("userId").alias("user_count"))
+                 F.count("*").alias("user_count"))
         )
         save_plan(stats, evidence / "explain_aggregation.txt")
         write_parquet(stats, output / "movie_stats")
