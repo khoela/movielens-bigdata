@@ -1,0 +1,168 @@
+{
+  "status": "success",
+  "label": "baseline",
+  "demo": false,
+  "git_commit": "214d333640f75b02a981f4b15e4c86500929db30",
+  "git_status": "",
+  "cache_note": "Cung may, cam sac, dong ung dung nang; 1 warm-up moi cau hinh; khong xoa OS cache",
+  "warmup_runs": 1,
+  "shuffle_partitions": 200,
+  "reference": "None",
+  "timing_scope": "pipeline runtime_seconds; excludes spark.stop; event logging enabled in both arms",
+  "runs": [
+    {
+      "batch": "baseline_20261119T034316325631Z",
+      "label": "baseline",
+      "run": "warmup_01",
+      "warmup": true,
+      "runtime_seconds": 554.126,
+      "process_wall_seconds": 556.221,
+      "shuffle_partitions": 200,
+      "git_commit": "214d333640f75b02a981f4b15e4c86500929db30",
+      "shuffle_read_bytes": 1273995233,
+      "shuffle_write_bytes": 1273995233,
+      "memory_spill_bytes": 17725104272,
+      "disk_spill_bytes": 1570478030
+    },
+    {
+      "batch": "baseline_20261119T034316325631Z",
+      "label": "baseline",
+      "run": "run_01",
+      "warmup": false,
+      "runtime_seconds": 511.849,
+      "process_wall_seconds": 513.909,
+      "shuffle_partitions": 200,
+      "git_commit": "214d333640f75b02a981f4b15e4c86500929db30",
+      "shuffle_read_bytes": 1273995233,
+      "shuffle_write_bytes": 1273995233,
+      "memory_spill_bytes": 17741881488,
+      "disk_spill_bytes": 1569523894
+    },
+    {
+      "batch": "baseline_20261119T034316325631Z",
+      "label": "baseline",
+      "run": "run_02",
+      "warmup": false,
+      "runtime_seconds": 635.156,
+      "process_wall_seconds": 638.039,
+      "shuffle_partitions": 200,
+      "git_commit": "214d333640f75b02a981f4b15e4c86500929db30",
+      "shuffle_read_bytes": 1273995233,
+      "shuffle_write_bytes": 1273995233,
+      "memory_spill_bytes": 17725104272,
+      "disk_spill_bytes": 1570478030
+    },
+    {
+      "batch": "baseline_20261119T034316325631Z",
+      "label": "baseline",
+      "run": "run_03",
+      "warmup": false,
+      "runtime_seconds": 652.743,
+      "process_wall_seconds": 655.499,
+      "shuffle_partitions": 200,
+      "git_commit": "214d333640f75b02a981f4b15e4c86500929db30",
+      "shuffle_read_bytes": 1273995233,
+      "shuffle_write_bytes": 1273995233,
+      "memory_spill_bytes": 17725104272,
+      "disk_spill_bytes": 1570478030
+    }
+  ],
+  "controls": {
+    "inputs": {
+      "ratings": {
+        "path": "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\data\\raw\\movielens25m\\ingest_date=2026-10-21\\run_20261021T112109411641Z\\ml-25m\\ratings.csv",
+        "bytes": 678260987,
+        "sha256": "9c85525758597dca76e8d98cebb9c13e018c2317b09a0878b6d383179526e385"
+      },
+      "movies": {
+        "path": "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\data\\raw\\movielens25m\\ingest_date=2026-10-21\\run_20261021T112109411641Z\\ml-25m\\movies.csv",
+        "bytes": 3038099,
+        "sha256": "c50dea6973e619f9bc1decd4afa3e35358b83a5fb663dac0ec82252a011d023d"
+      }
+    },
+    "parameters": {
+      "min_ratings": 50,
+      "master": "local[2]",
+      "demo": false
+    },
+    "code_sha256": {
+      "pipeline.py": "7fb02b1950314bfd32693d3e447d931e73dd4c3720ea94fad696091003704994",
+      "quality_report.py": "c955575a754bf9dfdb33e26d494b71196478b3115a46f4947b7ec52ade0bf93f"
+    },
+    "environment": {
+      "python": "3.11.17",
+      "os": "Windows-10-10.0.26200-SP0",
+      "spark": "3.5.7",
+      "java": "17.0.18",
+      "master": "local[2]",
+      "timezone": "UTC",
+      "shuffle_partitions": "200",
+      "adaptive_enabled": "true",
+      "auto_broadcast_threshold": "10485760b",
+      "driver_memory": "1g (default)"
+    },
+    "resources": {
+      "spark.driver.memory": null,
+      "spark.executor.memory": null,
+      "spark.executor.cores": null,
+      "spark.cores.max": null,
+      "spark.default.parallelism": null,
+      "spark.task.cpus": null,
+      "spark.memory.fraction": null,
+      "spark.memory.storageFraction": null
+    },
+    "python_executable": "C:\\Users\\LOQ\\anaconda3\\envs\\movielens\\python.exe"
+  },
+  "correctness": {
+    "quality": {
+      "ratings": {
+        "input_rows": 25000095,
+        "parse_error": 0,
+        "invalid_userId": 0,
+        "invalid_movieId": 0,
+        "invalid_rating": 0,
+        "invalid_timestamp": 0,
+        "invalid_rows": 0,
+        "null_userId": 0,
+        "null_movieId": 0,
+        "null_rating": 0,
+        "null_timestamp": 0,
+        "valid_rows_before_dedup": 25000095,
+        "clean_rows": 25000095,
+        "exact_duplicates_removed": 0,
+        "duplicate_key_groups": 0
+      },
+      "movies": {
+        "input_rows": 62423,
+        "parse_error": 0,
+        "invalid_movieId": 0,
+        "empty_title": 0,
+        "empty_genres": 0,
+        "invalid_rows": 0,
+        "null_movieId": 0,
+        "null_title": 0,
+        "null_genres": 0,
+        "valid_rows_before_dedup": 62423,
+        "clean_rows": 62423,
+        "exact_duplicates_removed": 0,
+        "duplicate_key_groups": 0
+      }
+    },
+    "join": {
+      "joined_rows": 25000095,
+      "unmatched_rows": 0,
+      "matched_rows": 25000095,
+      "unmatched_rate_pct": 0.0
+    },
+    "aggregation": {
+      "movie_stats_rows": 59047,
+      "total_rating_count": 25000095,
+      "eligible_movies": 13176,
+      "movie_stats_sha256": "15947f791ac9bca662c52fbbb6f1ebc4bc2d07f16cb8889118006ce7af6bb2bb"
+    },
+    "schema_sha256": "9b1eb69f781ba732bc4dbf3f1d52e30c9e17e737a2f875f4b0b92baf2414f11e"
+  },
+  "runtime_median_seconds": 635.156,
+  "runtime_min_seconds": 511.849,
+  "runtime_max_seconds": 652.743
+}

@@ -1,4 +1,123 @@
-# Hệ thống gợi ý phim cá nhân hóa — Checkpoint 2
+﻿<!-- HANDOVER_CP4 -->
+# Hệ thống gợi ý phim MovieLens 25M
+
+**Trạng thái: đã hoàn thành 4/7 checkpoint.**
+Cập nhật bàn giao: 21/11/2026.
+
+Hiện đã hoàn thành nền tảng dữ liệu và benchmark tối ưu Spark.
+ALS, Top-10 cá nhân hóa, API và dashboard là các phần cần triển khai tiếp.
+
+## 1. Phần đã hoàn thành
+
+| Checkpoint | Kết quả |
+| --- | --- |
+| CP1 | Xác định bài toán, dữ liệu MovieLens 25M và mục tiêu hệ thống gợi ý phim |
+| CP2 | Ingest ZIP, raw snapshot, manifest, checksum, kiểm đếm và kiểm tra ingestion rerun |
+| CP3 | Explicit schema, quality, dedup, uniqueness, UTC, left join, Parquet, movie_stats và processing rerun PASS |
+| CP4 | Benchmark baseline/after, warm-up và 3 measured runs mỗi cấu hình; tối ưu E01; correctness PASS; KEEP E01 |
+
+## 2. Thành viên tiếp nhận bắt đầu ở đâu?
+
+Môi trường đã dùng cho FULL benchmark: Python 3.11.17, Java 17.0.18,
+PySpark 3.5.7, Windows, Spark local[2], UTC.
+
+1. Clone repository và mở terminal tại thư mục gốc.
+2. Tạo hoặc sử dụng môi trường Python 3.11; cài dependency bằng `python -m pip install -r requirements.txt`.
+3. Kiểm tra `java -version` và `python -c "import pyspark; print(pyspark.__version__)"`.
+4. Đọc `docs/huong_dan_checkpoint3.md` để chuẩn bị dữ liệu và chạy pipeline.
+5. Đọc `docs/huong_dan_checkpoint4.md` để hiểu công cụ benchmark và cách lưu evidence.
+
+Dữ liệu nguồn: https://files.grouplens.org/datasets/movielens/ml-25m.zip
+
+Đặt ZIP tại `incoming/ml-25m.zip`, chạy `python src/ingest_movielens.py`
+để tạo raw snapshot cùng manifest. Sau đó chạy
+`python src/pipeline.py --snapshot "<duong_dan_snapshot>"`.
+Chạy lại đúng snapshot và cấu hình để kiểm tra RERUN PASS.
+
+Raw data, ZIP, Parquet và event logs lớn được tạo trên máy từng thành viên;
+không nằm trong repository.
+
+## 3. Các file cần biết
+
+| Thành phần | Đường dẫn |
+| --- | --- |
+| Ingestion | `src/ingest_movielens.py` |
+| Pipeline hiện tại, đã áp dụng E01 | `src/pipeline.py` |
+| Quality và digest helpers | `src/quality_report.py` |
+| Công cụ benchmark | `src/benchmark_pipeline.py` |
+| Dependency Python | `requirements.txt` |
+| Báo cáo mốc CP3 | `reports/checkpoint3.md` |
+| Số đo các lượt benchmark | `reports/benchmark.csv` |
+| Execution plans trước/sau | `reports/explain-before.txt`, `reports/explain-after.txt` |
+| Evidence FULL CP4 | `docs/evidence/checkpoint4/` |
+
+Output nằm tại `output/checkpoint3/<snapshot_name>/`, gồm:
+`clean_ratings`, `clean_movies`, `ratings_enriched`, `movie_stats`,
+các bảng rejected và unmatched. Mỗi bảng là một thư mục Parquet.
+
+Thành viên làm ALS bắt đầu từ `clean_ratings`:
+`userId`, `movieId`, `rating`, `timestamp`, `rating_ts_utc`, `rating_year`.
+
+`movie_stats` là thống kê chung theo phim; chưa phải gợi ý cá nhân hóa.
+CSV preview chỉ là một phần kết quả, không thay thế toàn bảng Parquet.
+
+## 4. Kết quả đã kiểm chứng
+
+FULL input: 25,000,095 ratings và 62,423 movies.
+Invalid, duplicate key groups và unmatched đều bằng 0.
+Movie_stats có 59,047 phim; tổng rating_count là 25,000,095.
+Có 13,176 phim đạt ngưỡng ít nhất 50 ratings.
+
+| CP4 | Baseline | After E01 |
+| --- | ---: | ---: |
+| Measured runs | 3 | 3 |
+| Warm-up, loại khỏi median | 1 | 1 |
+| Median runtime | 635.156 giây | 191.333 giây |
+
+Baseline batch: `baseline_20261119T034316325631Z`.
+After batch: `after_20261120T092850503930Z`.
+
+E01 thay `countDistinct(userId)` bằng `count(*)` sau khi đã kiểm tra
+userId non-null, unique `(userId,movieId)` và join không nhân dòng.
+Phải giữ các kiểm tra này để bảo vệ tính tương đương.
+
+Aggregation giảm từ 2 xuống 1 Exchange, shuffle write giảm khoảng 98.22%,
+disk spill tại aggregation về 0 và kết quả giữ nguyên.
+Toàn pipeline vẫn còn disk spill.
+
+Median runtime giữa hai batch giảm 69.88%, tương ứng speedup quan sát 3.32 lần.
+Hai batch đo ở hai ngày khác nhau; các stage không đổi cũng chạy nhanh hơn.
+Vì vậy chưa thể quy toàn bộ mức giảm runtime cho riêng E01.
+
+Code hiện tại đã áp dụng E01. Chạy benchmark với nhãn baseline bây giờ
+sẽ tạo baseline mới cho thí nghiệm tiếp theo, không tự tái tạo bản trước E01.
+
+## 5. Công việc còn lại
+
+- Storage: chốt brief tiếp theo, tổ chức các tầng dữ liệu, schema,
+  version, partition và nơi lưu artifact lớn theo workload thực tế.
+- Chuẩn bị mô hình: chia train/validation/test, chống leakage,
+  xử lý user/item chưa xuất hiện trong train và thống nhất cách đánh giá.
+- ALS: xây dựng baseline đối chứng, huấn luyện, chọn tham số bằng validation,
+  đánh giá RMSE, Recall@10 và coverage trên test.
+- Recommendation: sinh Top-10 theo user, loại phim đã xem,
+  xử lý cold-start và fallback; lưu ranking cùng model/data version.
+- API/dashboard: phục vụ ranking tính trước, hiển thị metadata và metrics,
+  xử lý input không hợp lệ và user mới.
+- Nghiệm thu: kiểm thử toàn luồng, tái lập cùng data/seed/config,
+  đo mục tiêu P95 Top-10 <= 2 giây trên 100 request API,
+  hoàn thiện báo cáo và demo.
+
+Chưa có brief chính thức CP5–7 trong bộ tài liệu hiện tại.
+Nhóm cần đối chiếu yêu cầu của thầy trước khi phân các đầu việc trên
+vào từng checkpoint và chốt người phụ trách/deadline.
+
+---
+
+Phần bên dưới giữ hướng dẫn chi tiết tại mốc CP3.
+Trạng thái hiện tại và thay đổi E01 được mô tả ở phần bàn giao phía trên.
+
+## Tài liệu chi tiết tại mốc Checkpoint 3
 
 Checkpoint 2 tập trung vào **môi trường thực thi, ingestion và raw storage** cho dữ liệu MovieLens 25M.
 
@@ -346,3 +465,4 @@ Nguồn và cách chọn mẫu được ghi trong `data/sample/sample_info.json`
 - Chưa hoàn thiện xử lý tình huống ingestion bị gián đoạn giữa chừng.
 
 Các bước tiếp theo là bổ sung quality checks, chuẩn hóa kiểu dữ liệu và timestamp, tạo clean layer/Parquet, sau đó chuẩn bị dữ liệu cho ALS. Đầu ra xử lý được lưu riêng để bảo toàn raw.
+

@@ -1,0 +1,7 @@
+{
+  "same_controls_except_declared_change": true,
+  "quality": true,
+  "join": true,
+  "aggregation": true,
+  "schema_sha256": true
+}

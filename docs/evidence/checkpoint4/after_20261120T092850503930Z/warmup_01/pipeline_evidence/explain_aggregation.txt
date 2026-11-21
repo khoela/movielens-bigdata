@@ -1,0 +1,48 @@
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [5]: [movieId#381, rating#383, title#387, genres#388, has_metadata#389]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/LOQ/OneDrive/Máy tính/BIGDATA/movielens-bigdata/output/checkpoint3/run_20261021T112109411641Z/ratings_enriched]
+PushedFilters: [IsNotNull(has_metadata), EqualTo(has_metadata,true)]
+ReadSchema: struct<movieId:int,rating:double,title:string,genres:string,has_metadata:boolean>
+
+(2) Filter
+Input [5]: [movieId#381, rating#383, title#387, genres#388, has_metadata#389]
+Condition : (isnotnull(has_metadata#389) AND has_metadata#389)
+
+(3) Project
+Output [4]: [movieId#381, rating#383, title#387, genres#388]
+Input [5]: [movieId#381, rating#383, title#387, genres#388, has_metadata#389]
+
+(4) HashAggregate
+Input [4]: [movieId#381, rating#383, title#387, genres#388]
+Keys [3]: [movieId#381, title#387, genres#388]
+Functions [2]: [partial_count(1), partial_avg(rating#383)]
+Aggregate Attributes [3]: [count#451L, sum#452, count#453L]
+Results [6]: [movieId#381, title#387, genres#388, count#454L, sum#455, count#456L]
+
+(5) Exchange
+Input [6]: [movieId#381, title#387, genres#388, count#454L, sum#455, count#456L]
+Arguments: hashpartitioning(movieId#381, title#387, genres#388, 200), ENSURE_REQUIREMENTS, [plan_id=797]
+
+(6) HashAggregate
+Input [6]: [movieId#381, title#387, genres#388, count#454L, sum#455, count#456L]
+Keys [3]: [movieId#381, title#387, genres#388]
+Functions [2]: [count(1), avg(rating#383)]
+Aggregate Attributes [2]: [count(1)#439L, avg(rating#383)#441]
+Results [6]: [movieId#381, title#387, genres#388, count(1)#439L AS rating_count#440L, avg(rating#383)#441 AS avg_rating#442, count(1)#439L AS user_count#444L]
+
+(7) AdaptiveSparkPlan
+Output [6]: [movieId#381, title#387, genres#388, rating_count#440L, avg_rating#442, user_count#444L]
+Arguments: isFinalPlan=false
+
+

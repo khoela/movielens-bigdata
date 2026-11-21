@@ -1,0 +1,102 @@
+explain_join.txt
+== Physical Plan ==
+AdaptiveSparkPlan (8)
++- Project (7)
+   +- BroadcastHashJoin LeftOuter BuildRight (6)
+      :- Scan parquet  (1)
+      +- BroadcastExchange (5)
+         +- Project (4)
+            +- Filter (3)
+               +- Scan parquet  (2)
+
+
+(1) Scan parquet 
+Output [6]: [userId#328, movieId#329, rating#330, timestamp#331L, rating_ts_utc#332, rating_year#333]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/LOQ/OneDrive/Máy tính/BIGDATA/movielens-bigdata/output/checkpoint3/run_20261021T112109411641Z/clean_ratings]
+ReadSchema: struct<userId:int,movieId:int,rating:double,timestamp:bigint,rating_ts_utc:timestamp,rating_year:int>
+
+(2) Scan parquet 
+Output [3]: [movieId#340, title#341, genres#342]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/LOQ/OneDrive/Máy tính/BIGDATA/movielens-bigdata/output/checkpoint3/run_20261021T112109411641Z/clean_movies]
+PushedFilters: [IsNotNull(movieId)]
+ReadSchema: struct<movieId:int,title:string,genres:string>
+
+(3) Filter
+Input [3]: [movieId#340, title#341, genres#342]
+Condition : isnotnull(movieId#340)
+
+(4) Project
+Output [4]: [movieId#340, title#341, genres#342, true AS has_metadata#346]
+Input [3]: [movieId#340, title#341, genres#342]
+
+(5) BroadcastExchange
+Input [4]: [movieId#340, title#341, genres#342, has_metadata#346]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, true] as bigint)),false), [plan_id=603]
+
+(6) BroadcastHashJoin
+Left keys [1]: [movieId#329]
+Right keys [1]: [movieId#340]
+Join type: LeftOuter
+Join condition: None
+
+(7) Project
+Output [9]: [movieId#329, userId#328, rating#330, timestamp#331L, rating_ts_utc#332, rating_year#333, title#341, genres#342, coalesce(has_metadata#346, false) AS has_metadata#362]
+Input [10]: [userId#328, movieId#329, rating#330, timestamp#331L, rating_ts_utc#332, rating_year#333, movieId#340, title#341, genres#342, has_metadata#346]
+
+(8) AdaptiveSparkPlan
+Output [9]: [movieId#329, userId#328, rating#330, timestamp#331L, rating_ts_utc#332, rating_year#333, title#341, genres#342, has_metadata#362]
+Arguments: isFinalPlan=false
+
+
+
+explain_aggregation.txt
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [5]: [movieId#381, rating#383, title#387, genres#388, has_metadata#389]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/LOQ/OneDrive/Máy tính/BIGDATA/movielens-bigdata/output/checkpoint3/run_20261021T112109411641Z/ratings_enriched]
+PushedFilters: [IsNotNull(has_metadata), EqualTo(has_metadata,true)]
+ReadSchema: struct<movieId:int,rating:double,title:string,genres:string,has_metadata:boolean>
+
+(2) Filter
+Input [5]: [movieId#381, rating#383, title#387, genres#388, has_metadata#389]
+Condition : (isnotnull(has_metadata#389) AND has_metadata#389)
+
+(3) Project
+Output [4]: [movieId#381, rating#383, title#387, genres#388]
+Input [5]: [movieId#381, rating#383, title#387, genres#388, has_metadata#389]
+
+(4) HashAggregate
+Input [4]: [movieId#381, rating#383, title#387, genres#388]
+Keys [3]: [movieId#381, title#387, genres#388]
+Functions [2]: [partial_count(1), partial_avg(rating#383)]
+Aggregate Attributes [3]: [count#451L, sum#452, count#453L]
+Results [6]: [movieId#381, title#387, genres#388, count#454L, sum#455, count#456L]
+
+(5) Exchange
+Input [6]: [movieId#381, title#387, genres#388, count#454L, sum#455, count#456L]
+Arguments: hashpartitioning(movieId#381, title#387, genres#388, 200), ENSURE_REQUIREMENTS, [plan_id=797]
+
+(6) HashAggregate
+Input [6]: [movieId#381, title#387, genres#388, count#454L, sum#455, count#456L]
+Keys [3]: [movieId#381, title#387, genres#388]
+Functions [2]: [count(1), avg(rating#383)]
+Aggregate Attributes [2]: [count(1)#439L, avg(rating#383)#441]
+Results [6]: [movieId#381, title#387, genres#388, count(1)#439L AS rating_count#440L, avg(rating#383)#441 AS avg_rating#442, count(1)#439L AS user_count#444L]
+
+(7) AdaptiveSparkPlan
+Output [6]: [movieId#381, title#387, genres#388, rating_count#440L, avg_rating#442, user_count#444L]
+Arguments: isFinalPlan=false
+
+

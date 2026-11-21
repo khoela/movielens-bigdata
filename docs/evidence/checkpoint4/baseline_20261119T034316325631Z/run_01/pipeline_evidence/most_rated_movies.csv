@@ -1,0 +1,21 @@
+﻿movieId,title,genres,rating_count,avg_rating,user_count
+356,Forrest Gump (1994),Comedy|Drama|Romance|War,81491,4.048011436845787,81491
+318,"Shawshank Redemption, The (1994)",Crime|Drama,81482,4.413576004516335,81482
+296,Pulp Fiction (1994),Comedy|Crime|Drama|Thriller,79672,4.188912039361382,79672
+593,"Silence of the Lambs, The (1991)",Crime|Horror|Thriller,74127,4.151341616415071,74127
+2571,"Matrix, The (1999)",Action|Sci-Fi|Thriller,72674,4.154099127610975,72674
+260,Star Wars: Episode IV - A New Hope (1977),Action|Adventure|Sci-Fi,68717,4.120188599618726,68717
+480,Jurassic Park (1993),Action|Adventure|Sci-Fi|Thriller,64144,3.6791749812920926,64144
+527,Schindler's List (1993),Drama|War,60411,4.247579083279535,60411
+110,Braveheart (1995),Action|Drama|War,59184,4.002272573668559,59184
+2959,Fight Club (1999),Action|Crime|Drama|Thriller,58773,4.228310618821568,58773
+589,Terminator 2: Judgment Day (1991),Action|Sci-Fi,57379,3.94637410899458,57379
+1196,Star Wars: Episode V - The Empire Strikes Back (1980),Action|Adventure|Sci-Fi,57361,4.144122313069856,57361
+1,Toy Story (1995),Adventure|Animation|Children|Comedy|Fantasy,57309,3.893707794587238,57309
+4993,"Lord of the Rings: The Fellowship of the Ring, The (2001)",Adventure|Fantasy,55736,4.091188818716808,55736
+50,"Usual Suspects, The (1995)",Crime|Mystery|Thriller,55366,4.284353213163313,55366
+1210,Star Wars: Episode VI - Return of the Jedi (1983),Action|Adventure|Sci-Fi,54917,3.996512919496695,54917
+1198,Raiders of the Lost Ark (Indiana Jones and the Raiders of the Lost Ark) (1981),Action|Adventure,54675,4.123923182441701,54675
+2858,American Beauty (1999),Drama|Romance,53689,4.107340423550448,53689
+858,"Godfather, The (1972)",Crime|Drama,52498,4.324336165187245,52498
+5952,"Lord of the Rings: The Two Towers, The (2002)",Adventure|Fantasy,51138,4.0680511556963515,51138

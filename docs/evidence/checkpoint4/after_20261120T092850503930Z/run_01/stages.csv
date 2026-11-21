@@ -1,0 +1,43 @@
+﻿stage_id,attempt,name,stage_wall_ms,failure_reason,executor_run_ms,shuffle_read_bytes,shuffle_write_bytes,memory_spill_bytes,disk_spill_bytes,successful_task_attempts,task_median_ms,task_max_ms,sql_execution_ids
+8,0,parquet at NativeMethodAccessorImpl.java:0,44360,,79352,0,387772944,2290087216,275984435,6,15174.5,16520,4
+10,0,parquet at NativeMethodAccessorImpl.java:0,28707,,56000,387772944,0,2214589824,299283173,7,8660,10096,4
+15,0,count at NativeMethodAccessorImpl.java:0,19430,,33065,0,255703519,2206201232,205512316,4,9713.0,10619,6
+37,0,parquet at NativeMethodAccessorImpl.java:0,19398,,31728,0,0,0,0,4,9689.0,10871,10
+6,0,parquet at NativeMethodAccessorImpl.java:0,17629,,31005,0,0,0,0,6,6247.0,6917,2
+0,0,first at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\quality_report.py:43,15396,,26476,0,396,0,0,6,5109.5,6018,0
+17,0,count at NativeMethodAccessorImpl.java:0,11986,,23926,255703519,224,2281698560,231431024,4,5988.5,6281,6
+44,0,parquet at NativeMethodAccessorImpl.java:0,13656,,23722,0,11134712,0,0,5,4949,5169,14
+54,0,toLocalIterator at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\quality_report.py:83,1731,,3352,0,3346526,0,0,2,1687.0,1727,18
+21,0,parquet at NativeMethodAccessorImpl.java:0,3078,,3070,0,2833305,0,0,1,3074,3074,7
+28,0,count at NativeMethodAccessorImpl.java:0,795,,1562,0,528877,0,0,2,784.5,789,9
+46,0,parquet at NativeMethodAccessorImpl.java:0,290,,484,11134712,0,0,0,2,258.0,262,14
+12,0,count at NativeMethodAccessorImpl.java:0,254,,445,0,236,0,0,4,123.5,167,5
+23,0,parquet at NativeMethodAccessorImpl.java:0,225,,375,2833305,0,0,0,2,200.5,202,7
+3,0,first at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\quality_report.py:43,288,,274,0,65,0,0,1,280,280,1
+39,0,first at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\pipeline.py:292,151,,233,0,315,0,0,5,54,61,11
+36,0,$anonfun$withThreadLocalCaptured$1 at FutureTask.java:264,254,,176,0,0,0,0,2,248.5,250,10
+56,0,toLocalIterator at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\quality_report.py:83,219,,160,1660135,0,0,0,1,215,215,18
+7,0,parquet at NativeMethodAccessorImpl.java:0,188,,140,0,0,0,0,1,159,159,3
+42,0,parquet at NativeMethodAccessorImpl.java:0,142,,124,0,0,0,0,5,44,60,12
+52,0,collect at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\quality_report.py:73,76,,122,0,0,0,0,2,71.0,71,17
+58,0,toLocalIterator at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\quality_report.py:83,175,,115,1686391,0,0,0,1,167,167,18
+30,0,count at NativeMethodAccessorImpl.java:0,97,,88,528877,56,0,0,1,93,93,9
+51,0,collect at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\quality_report.py:73,55,,85,0,0,0,0,2,52.0,53,16
+2,0,first at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\quality_report.py:43,110,,83,396,0,0,0,1,103,103,0
+53,0,toLocalIterator at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\quality_report.py:83,73,,75,0,0,0,0,2,63.5,70,18
+48,0,first at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\pipeline.py:314,54,,69,0,140,0,0,2,38.5,50,15
+11,0,parquet at NativeMethodAccessorImpl.java:0,92,,64,0,0,0,0,1,77,77,
+25,0,count at NativeMethodAccessorImpl.java:0,41,,43,0,118,0,0,2,26.0,37,8
+43,0,collect at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\quality_report.py:73,54,,42,0,0,0,0,5,18,24,13
+24,0,parquet at NativeMethodAccessorImpl.java:0,61,,40,0,0,0,0,1,48,48,
+38,0,parquet at NativeMethodAccessorImpl.java:0,53,,29,0,0,0,0,1,38,38,
+47,0,parquet at NativeMethodAccessorImpl.java:0,37,,23,0,0,0,0,1,29,29,
+5,0,first at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\quality_report.py:43,31,,22,65,0,0,0,1,25,25,1
+41,0,first at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\pipeline.py:292,22,,15,315,0,0,0,1,19,19,11
+14,0,count at NativeMethodAccessorImpl.java:0,20,,13,236,0,0,0,1,17,17,5
+20,0,count at NativeMethodAccessorImpl.java:0,19,,12,224,0,0,0,1,15,15,6
+50,0,first at C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\pipeline.py:314,18,,12,140,0,0,0,1,15,15,15
+27,0,count at NativeMethodAccessorImpl.java:0,20,,9,118,0,0,0,1,14,14,8
+34,0,parquet at NativeMethodAccessorImpl.java:0,22,,4,0,0,0,0,1,12,12,
+33,0,count at NativeMethodAccessorImpl.java:0,8,,3,56,0,0,0,1,5,5,9
+35,0,parquet at NativeMethodAccessorImpl.java:0,20,,2,0,0,0,0,1,7,7,

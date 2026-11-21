@@ -1,0 +1,51 @@
+== Physical Plan ==
+AdaptiveSparkPlan (8)
++- Project (7)
+   +- BroadcastHashJoin LeftOuter BuildRight (6)
+      :- Scan parquet  (1)
+      +- BroadcastExchange (5)
+         +- Project (4)
+            +- Filter (3)
+               +- Scan parquet  (2)
+
+
+(1) Scan parquet 
+Output [6]: [userId#328, movieId#329, rating#330, timestamp#331L, rating_ts_utc#332, rating_year#333]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/LOQ/OneDrive/Máy tính/BIGDATA/movielens-bigdata/output/checkpoint3/run_20261021T112109411641Z/clean_ratings]
+ReadSchema: struct<userId:int,movieId:int,rating:double,timestamp:bigint,rating_ts_utc:timestamp,rating_year:int>
+
+(2) Scan parquet 
+Output [3]: [movieId#340, title#341, genres#342]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/LOQ/OneDrive/Máy tính/BIGDATA/movielens-bigdata/output/checkpoint3/run_20261021T112109411641Z/clean_movies]
+PushedFilters: [IsNotNull(movieId)]
+ReadSchema: struct<movieId:int,title:string,genres:string>
+
+(3) Filter
+Input [3]: [movieId#340, title#341, genres#342]
+Condition : isnotnull(movieId#340)
+
+(4) Project
+Output [4]: [movieId#340, title#341, genres#342, true AS has_metadata#346]
+Input [3]: [movieId#340, title#341, genres#342]
+
+(5) BroadcastExchange
+Input [4]: [movieId#340, title#341, genres#342, has_metadata#346]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, true] as bigint)),false), [plan_id=603]
+
+(6) BroadcastHashJoin
+Left keys [1]: [movieId#329]
+Right keys [1]: [movieId#340]
+Join type: LeftOuter
+Join condition: None
+
+(7) Project
+Output [9]: [movieId#329, userId#328, rating#330, timestamp#331L, rating_ts_utc#332, rating_year#333, title#341, genres#342, coalesce(has_metadata#346, false) AS has_metadata#362]
+Input [10]: [userId#328, movieId#329, rating#330, timestamp#331L, rating_ts_utc#332, rating_year#333, movieId#340, title#341, genres#342, has_metadata#346]
+
+(8) AdaptiveSparkPlan
+Output [9]: [movieId#329, userId#328, rating#330, timestamp#331L, rating_ts_utc#332, rating_year#333, title#341, genres#342, has_metadata#362]
+Arguments: isFinalPlan=false
+
+

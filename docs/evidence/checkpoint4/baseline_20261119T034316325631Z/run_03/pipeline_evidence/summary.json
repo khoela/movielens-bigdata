@@ -1,0 +1,98 @@
+{
+  "status": "success",
+  "scope": "FULL MovieLens 25M",
+  "snapshot": "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\data\\raw\\movielens25m\\ingest_date=2026-10-21\\run_20261021T112109411641Z",
+  "started_at_utc": "2026-11-19T04:11:48.060223+00:00",
+  "output_root": "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\output\\checkpoint3\\run_20261021T112109411641Z",
+  "evidence_root": "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\docs\\evidence\\checkpoint3\\run_20261021T112109411641Z",
+  "parameters": {
+    "min_ratings": 50,
+    "master": "local[2]",
+    "demo": false
+  },
+  "inputs": {
+    "ratings": {
+      "path": "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\data\\raw\\movielens25m\\ingest_date=2026-10-21\\run_20261021T112109411641Z\\ml-25m\\ratings.csv",
+      "bytes": 678260987,
+      "sha256": "9c85525758597dca76e8d98cebb9c13e018c2317b09a0878b6d383179526e385"
+    },
+    "movies": {
+      "path": "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\data\\raw\\movielens25m\\ingest_date=2026-10-21\\run_20261021T112109411641Z\\ml-25m\\movies.csv",
+      "bytes": 3038099,
+      "sha256": "c50dea6973e619f9bc1decd4afa3e35358b83a5fb663dac0ec82252a011d023d"
+    }
+  },
+  "input_size_bytes": 681299086,
+  "source_run_id": "20261021T112109411641Z",
+  "code_sha256": {
+    "pipeline.py": "7fb02b1950314bfd32693d3e447d931e73dd4c3720ea94fad696091003704994",
+    "quality_report.py": "c955575a754bf9dfdb33e26d494b71196478b3115a46f4947b7ec52ade0bf93f"
+  },
+  "environment": {
+    "python": "3.11.17",
+    "os": "Windows-10-10.0.26200-SP0",
+    "spark": "3.5.7",
+    "java": "17.0.18",
+    "master": "local[2]",
+    "timezone": "UTC",
+    "shuffle_partitions": "200",
+    "adaptive_enabled": "true",
+    "auto_broadcast_threshold": "10485760b",
+    "driver_memory": "1g (default)"
+  },
+  "partitions": {
+    "ratings_input": 6,
+    "movies_input": 1
+  },
+  "ratings": {
+    "input_rows": 25000095,
+    "parse_error": 0,
+    "invalid_userId": 0,
+    "invalid_movieId": 0,
+    "invalid_rating": 0,
+    "invalid_timestamp": 0,
+    "invalid_rows": 0,
+    "null_userId": 0,
+    "null_movieId": 0,
+    "null_rating": 0,
+    "null_timestamp": 0,
+    "valid_rows_before_dedup": 25000095,
+    "clean_rows": 25000095,
+    "exact_duplicates_removed": 0,
+    "duplicate_key_groups": 0
+  },
+  "movies": {
+    "input_rows": 62423,
+    "parse_error": 0,
+    "invalid_movieId": 0,
+    "empty_title": 0,
+    "empty_genres": 0,
+    "invalid_rows": 0,
+    "null_movieId": 0,
+    "null_title": 0,
+    "null_genres": 0,
+    "valid_rows_before_dedup": 62423,
+    "clean_rows": 62423,
+    "exact_duplicates_removed": 0,
+    "duplicate_key_groups": 0
+  },
+  "join": {
+    "joined_rows": 25000095,
+    "unmatched_rows": 0,
+    "matched_rows": 25000095,
+    "unmatched_rate_pct": 0.0
+  },
+  "aggregation": {
+    "movie_stats_rows": 59047,
+    "total_rating_count": 25000095,
+    "eligible_movies": 13176,
+    "movie_stats_sha256": "15947f791ac9bca662c52fbbb6f1ebc4bc2d07f16cb8889118006ce7af6bb2bb"
+  },
+  "rerun_check": {
+    "comparable_previous_success": true,
+    "quality_counts_equal": true,
+    "movie_stats_equal": true,
+    "result": "PASS"
+  },
+  "runtime_seconds": 652.743
+}

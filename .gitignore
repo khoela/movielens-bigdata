@@ -222,3 +222,11 @@ data/raw/
 incoming/
 logs/
 output/
+
+# MovieLens generated files
+/incoming/
+/data/raw/
+/output/
+/logs/
+/reports/*.zip
+/docs/evidence/checkpoint4/after_20261120T092547135872Z/

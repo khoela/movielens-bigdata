@@ -1,0 +1,56 @@
+ratings_input
+root
+ |-- userId: integer (nullable = true)
+ |-- movieId: integer (nullable = true)
+ |-- rating: double (nullable = true)
+ |-- timestamp: long (nullable = true)
+ |-- _corrupt_record: string (nullable = true)
+
+
+movies_input
+root
+ |-- movieId: integer (nullable = true)
+ |-- title: string (nullable = true)
+ |-- genres: string (nullable = true)
+ |-- _corrupt_record: string (nullable = true)
+
+
+clean_ratings
+root
+ |-- userId: integer (nullable = true)
+ |-- movieId: integer (nullable = true)
+ |-- rating: double (nullable = true)
+ |-- timestamp: long (nullable = true)
+ |-- rating_ts_utc: timestamp (nullable = true)
+ |-- rating_year: integer (nullable = true)
+
+
+clean_movies
+root
+ |-- movieId: integer (nullable = true)
+ |-- title: string (nullable = true)
+ |-- genres: string (nullable = true)
+
+
+ratings_enriched
+root
+ |-- movieId: integer (nullable = true)
+ |-- userId: integer (nullable = true)
+ |-- rating: double (nullable = true)
+ |-- timestamp: long (nullable = true)
+ |-- rating_ts_utc: timestamp (nullable = true)
+ |-- rating_year: integer (nullable = true)
+ |-- title: string (nullable = true)
+ |-- genres: string (nullable = true)
+ |-- has_metadata: boolean (nullable = true)
+
+
+movie_stats
+root
+ |-- movieId: integer (nullable = true)
+ |-- title: string (nullable = true)
+ |-- genres: string (nullable = true)
+ |-- rating_count: long (nullable = true)
+ |-- avg_rating: double (nullable = true)
+ |-- user_count: long (nullable = true)
+

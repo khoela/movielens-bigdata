@@ -1,0 +1,40 @@
+{
+  "ratings": {
+    "input_rows": 25000095,
+    "parse_error": 0,
+    "invalid_userId": 0,
+    "invalid_movieId": 0,
+    "invalid_rating": 0,
+    "invalid_timestamp": 0,
+    "invalid_rows": 0,
+    "null_userId": 0,
+    "null_movieId": 0,
+    "null_rating": 0,
+    "null_timestamp": 0,
+    "valid_rows_before_dedup": 25000095,
+    "clean_rows": 25000095,
+    "exact_duplicates_removed": 0,
+    "duplicate_key_groups": 0
+  },
+  "movies": {
+    "input_rows": 62423,
+    "parse_error": 0,
+    "invalid_movieId": 0,
+    "empty_title": 0,
+    "empty_genres": 0,
+    "invalid_rows": 0,
+    "null_movieId": 0,
+    "null_title": 0,
+    "null_genres": 0,
+    "valid_rows_before_dedup": 62423,
+    "clean_rows": 62423,
+    "exact_duplicates_removed": 0,
+    "duplicate_key_groups": 0
+  },
+  "join": {
+    "joined_rows": 25000095,
+    "unmatched_rows": 0,
+    "matched_rows": 25000095,
+    "unmatched_rate_pct": 0.0
+  }
+}

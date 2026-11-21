@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "C:\\Users\\LOQ\\anaconda3\\envs\\movielens\\python.exe",
+    "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\src\\pipeline.py",
+    "--snapshot",
+    "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\data\\raw\\movielens25m\\ingest_date=2026-10-21\\run_20261021T112109411641Z",
+    "--master",
+    "local[2]",
+    "--min-ratings",
+    "50"
+  ],
+  "spark_conf": {
+    "spark.eventLog.enabled": "true",
+    "spark.eventLog.dir": "file:///C:/Users/LOQ/OneDrive/M%C3%A1y%20t%C3%ADnh/BIGDATA/movielens-bigdata/logs/checkpoint4/after_20261120T092850503930Z/run_02",
+    "spark.eventLog.compress": "false",
+    "spark.eventLog.rolling.enabled": "false",
+    "spark.sql.shuffle.partitions": "200"
+  }
+}
