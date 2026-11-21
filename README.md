@@ -1,4 +1,4 @@
-﻿<!-- HANDOVER_CP4 -->
+﻿﻿<!-- HANDOVER_CP4 -->
 # Hệ thống gợi ý phim MovieLens 25M
 
 **Trạng thái: đã hoàn thành 4/7 checkpoint.**
@@ -119,35 +119,48 @@ Trạng thái hiện tại và thay đổi E01 được mô tả ở phần bàn
 
 ## Tài liệu chi tiết tại mốc Checkpoint 3
 
-Checkpoint 2 tập trung vào **môi trường thực thi, ingestion và raw storage** cho dữ liệu MovieLens 25M.
+Dự án sử dụng MovieLens 25M và PySpark để xây dựng nền tảng dữ liệu cho hệ thống
+gợi ý phim. Hiện đã hoàn thành ingestion/raw storage ở Checkpoint 2 và pipeline
+xử lý Spark ở Checkpoint 3.
+
+**Trạng thái đã kiểm chứng:** full MovieLens 25M, pipeline **SUCCESS**, rerun **PASS**.
+Kết quả được ghi nhận trên máy Windows thực hiện dự án ngày 13/11/2026.
+
+- [Báo cáo Checkpoint 3](reports/checkpoint3.md).
+- [Summary và kết quả rerun](docs/evidence/checkpoint3/run_20261021T112109411641Z/summary.json).
+- [Quality metrics](docs/evidence/checkpoint3/run_20261021T112109411641Z/quality.json).
+- [Execution plan của join](docs/evidence/checkpoint3/run_20261021T112109411641Z/explain_join.txt).
+- [Execution plan của aggregation](docs/evidence/checkpoint3/run_20261021T112109411641Z/explain_aggregation.txt).
 
 ## 1. Phạm vi đã triển khai
 
-- Thiết lập và kiểm tra môi trường Spark.
-- Chuẩn bị snapshot MovieLens 25M từ GroupLens.
-- Trích xuất dữ liệu nguồn vào raw storage bằng Python.
-- Tạo manifest ghi nguồn, thời gian, kích thước và SHA-256.
-- Đọc raw bằng Spark, xem schema, dữ liệu mẫu và kiểm tra số dòng.
-- Kiểm tra tính toàn vẹn của raw và hành vi chạy lại ingestion.
-- Tạo sample nhỏ phục vụ demo.
-- Lưu log và minh chứng chọn lọc để báo cáo.
+| Giai đoạn | Kết quả |
+| --- | --- |
+| Checkpoint 2 | Kiểm tra môi trường; ingestion từ ZIP; raw snapshot theo ngày/run_id; manifest; SHA-256; Spark đọc/đếm; kiểm tra ingestion rerun |
+| Checkpoint 3 | Explicit schema; null/invalid checks; exact dedup; trim metadata; thời gian UTC; kiểm tra business key; join; aggregation; Parquet; quality/baseline/rerun evidence |
+| Phát triển tiếp | Spark ALS, đánh giá mô hình, API và dashboard |
 
-Checkpoint này chưa triển khai làm sạch hoàn chỉnh, Parquet, ALS, API hoặc dashboard.
+Nhóm đã chạy toàn bộ **25.000.095 ratings** và **62.423 phim**. Việc hoàn thành
+pipeline xử lý chưa đồng nghĩa đã hoàn thành mô hình gợi ý cá nhân hóa.
 
 ## 2. Kiến trúc hiện tại
 
 | Bước | Thành phần | Vai trò |
 | --- | --- | --- |
-| 1 | MovieLens ZIP | Snapshot nguồn được tải từ GroupLens |
-| 2 | Python ingestion | Trích xuất file, tổ chức thư mục và tạo manifest |
-| 3 | Raw storage | Giữ CSV nguyên bản trên local filesystem |
-| 4 | PySpark | Đọc schema, hiển thị sample và đếm số dòng |
-| 5 | Chương trình kiểm chứng | Đối chiếu kích thước, checksum và các lần chạy |
-| 6 | Log và sample | Cung cấp minh chứng và dữ liệu nhỏ để demo |
+| 1 | GroupLens MovieLens ZIP | Nguồn dữ liệu |
+| 2 | Python ingestion | Trích xuất; tạo raw snapshot và manifest |
+| 3 | Raw CSV + SHA-256 | Bảo toàn và kiểm tra input |
+| 4 | Spark read + transformations | Schema, quality, cleaning, dedup, UTC và rating_year |
+| 5 | Left join theo movieId | Bổ sung metadata, đo matched/unmatched, đối soát số dòng |
+| 6 | Aggregation theo phim | rating_count, avg_rating, user_count |
+| 7 | Parquet + CSV preview + evidence | Output, quality report, execution plans và baseline |
 
-Dữ liệu được lưu trên máy local. Spark chạy ở chế độ `local[2]`; hệ thống hiện chưa triển khai cluster nhiều máy hoặc HDFS.
+Spark chạy **local[2]**, dữ liệu lưu trên local filesystem. Hiện chưa triển khai
+cluster nhiều máy hoặc HDFS. Mỗi lần xử lý chỉ chọn một snapshot raw để tránh
+đếm trùng các bản sao tạo bởi ingestion rerun.
 
 ## 3. Môi trường và cài đặt
+
 
 ### 3.1. Cấu hình sử dụng
 
@@ -216,7 +229,35 @@ python -m pip install -r requirements.txt
 
 Trong môi trường Conda này, sử dụng lệnh `python`; không cần tạo thêm `.venv`.
 
+
+### 3.5. Ghi Parquet trên Windows
+
+Bản PySpark 3.5.7 của dự án sử dụng Hadoop client 3.3.4. Khi dùng filesystem mặc
+định trên Windows, cần cấu hình native Hadoop tương thích cho thao tác ghi file.
+Trong lần chạy đã báo cáo, winutils.exe và hadoop.dll được đặt tại C:\hadoop\bin.
+Xem [hướng dẫn Apache Hadoop cho Windows](https://cwiki.apache.org/confluence/spaces/HADOOP2/pages/120730292/WindowsProblems).
+
+Sau khi chuẩn bị các binaries tương thích, chạy trong PowerShell đang dùng:
+
+```powershell
+$env:HADOOP_HOME = "C:\hadoop"
+$env:Path = "$env:HADOOP_HOME\bin;$env:Path"
+Test-Path "$env:HADOOP_HOME\bin\winutils.exe"
+Test-Path "$env:HADOOP_HOME\bin\hadoop.dll"
+```
+
+Hai kiểm tra cần trả về True. Có thể thử ghi và đọc ba dòng trước full run:
+
+```powershell
+python -c "from pyspark.sql import SparkSession; s=SparkSession.builder.master('local[2]').appName('ParquetCheck').getOrCreate(); p='output/_parquet_test'; s.range(3).write.mode('overwrite').parquet(p); assert s.read.parquet(p).count()==3; print('PARQUET CHECK: PASS'); s.stop()"
+```
+
+Các biến môi trường trên chỉ áp dụng cho terminal hiện tại. Khi mở cửa sổ mới,
+kích hoạt lại Conda, kiểm tra Java và cấu hình Hadoop nếu chưa được lưu sẵn.
+Spark đọc CSV thành công chưa tự chứng minh thao tác ghi Parquet đã hoạt động.
+
 ## 4. Nguồn dữ liệu
+
 
 - **Dataset:** MovieLens 25M.
 - **Đơn vị phát hành:** GroupLens, University of Minnesota.
@@ -251,218 +292,244 @@ Bước tải ZIP hiện được thực hiện thủ công. Script ingestion đ
 
 So với đề xuất ban đầu ghi kênh Kaggle, checkpoint này lấy snapshot trực tiếp từ GroupLens.
 
+
 ## 5. Cấu trúc thư mục và chương trình
 
 | Đường dẫn | Nội dung |
 | --- | --- |
-| `src/` | Các chương trình Python |
-| `incoming/` | ZIP nguồn trên máy local |
-| `data/raw/` | Các snapshot raw |
-| `data/sample/` | Hai CSV mẫu và thông tin nguồn mẫu |
-| `metadata/` | Thông tin nguồn dữ liệu |
-| `logs/` | Log vận hành trên máy local |
-| `docs/evidence/` | Minh chứng chọn lọc dùng cho báo cáo |
-| `README.md` | Hướng dẫn cài đặt, chạy và diễn giải kết quả |
-| `requirements.txt` | Phiên bản thư viện Python |
-| `.gitignore` | Quy tắc bỏ qua file khi đưa lên Git |
-
-### Vai trò từng chương trình
+| incoming/ | ZIP nguồn trên máy local |
+| data/raw/ | Raw snapshot theo ingest_date và run_id |
+| data/sample/ | Sample đọc thử của Checkpoint 2 |
+| src/ | Chương trình ingestion, kiểm tra và processing |
+| metadata/ | Thông tin nguồn |
+| logs/ | Log vận hành local |
+| output/checkpoint3/ | Full output Parquet, giữ local |
+| docs/evidence/ | Evidence chọn lọc của các checkpoint |
+| reports/checkpoint3.md | Báo cáo pipeline và baseline |
 
 | Chương trình | Vai trò |
 | --- | --- |
-| `src/env_check.py` | Khởi động Spark và kiểm tra phép đếm một triệu dòng |
-| `src/ingest_movielens.py` | Trích xuất dữ liệu và tạo manifest cho một run mới |
-| `src/kiem_tra_raw.py` | Spark đọc một snapshot, in schema, sample và đếm dòng |
-| `src/kiem_tra_manifest.py` | Đối chiếu file raw với kích thước và hash trong manifest |
-| `src/kiem_tra_chay_lai.py` | Đối chiếu ba snapshot mới nhất với ZIP hiện tại và với nhau |
-| `src/tao_sample.py` | Tạo tối đa 100 record mẫu từ mỗi CSV |
+| src/env_check.py | Khởi động Spark và đếm thử một triệu dòng |
+| src/ingest_movielens.py | Trích xuất ZIP, tạo snapshot và manifest |
+| src/kiem_tra_raw.py | Đọc schema/sample và đối soát số dòng raw |
+| src/kiem_tra_manifest.py | Kiểm tra kích thước và SHA-256 |
+| src/kiem_tra_chay_lai.py | So sánh ba snapshot ingestion mới nhất |
+| src/tao_sample.py | Lấy tối đa 100 record đầu của mỗi CSV |
+| src/pipeline.py | Entry point raw đến Parquet và thống kê theo phim |
+| src/quality_report.py | Quality metrics, schema, explain, preview và digest |
 
-Git lưu code, dependencies, tài liệu, metadata, sample nhỏ và evidence chọn lọc. ZIP, raw đầy đủ, môi trường cá nhân và log vận hành được bỏ qua theo `.gitignore`.
-
-Sau khi clone repo, người chạy cần tạo các thư mục local và tải ZIP theo hướng dẫn; raw đầy đủ không nằm trong repo.
+Git lưu code, dependencies, tài liệu và evidence nhỏ. ZIP nguồn, full raw,
+full Parquet và log vận hành giữ local, cần được loại trừ trong .gitignore.
+Sau khi clone, người chạy phải tải/ingest dữ liệu; raw đầy đủ không nằm trong repo.
 
 ## 6. Các bước chạy
 
-Chạy tất cả lệnh từ thư mục gốc của repo, trong môi trường Conda `movielens`.
+Chạy từ thư mục gốc của repo, trong môi trường Conda movielens.
 
-### 6.1. Kiểm tra Spark
+### 6.1. Chuẩn bị raw từ Checkpoint 2
 
 ```powershell
+conda activate movielens
 python src/env_check.py
-```
-
-Kết quả cần có:
-
-```text
-Count: 1000000
-ENV CHECK: PASS
-```
-
-### 6.2. Nạp dữ liệu vào raw
-
-Đảm bảo `incoming/ml-25m.zip` tồn tại, sau đó chạy:
-
-```powershell
 python src/ingest_movielens.py
-```
-
-Chương trình tạo một thư mục run mới, trích xuất các file cần dùng và ghi `manifest.json`.
-
-### 6.3. Đọc raw bằng Spark
-
-```powershell
+python src/kiem_tra_manifest.py
 python src/kiem_tra_raw.py
 ```
 
-Chương trình chọn snapshot mới nhất có manifest theo tên thư mục thời gian. Nó in schema, dữ liệu mẫu và số dòng của hai CSV.
+Đảm bảo incoming/ml-25m.zip tồn tại trước ingestion. Các bước cần đạt
+ENV CHECK: PASS, MANIFEST CHECK: PASS và RAW CHECK: PASS.
+Nếu đã có snapshot hợp lệ thì có thể dùng lại cho processing.
 
-### 6.4. Kiểm tra kích thước và checksum
-
-```powershell
-python src/kiem_tra_manifest.py
-```
-
-Kết quả cần có:
-
-```text
-MANIFEST CHECK: PASS
-```
-
-### 6.5. Kiểm tra hành vi chạy lại
-
-Cần ít nhất ba snapshot có manifest. Nếu mới ingest một lần, chạy thêm hai lần, lần lượt đợi mỗi lệnh hoàn tất:
-
-```powershell
-python src/ingest_movielens.py
-python src/ingest_movielens.py
-```
-
-Sau đó chạy:
+Checkpoint 2 có thêm hai phép kiểm tra độc lập:
 
 ```powershell
 python src/kiem_tra_chay_lai.py
-```
-
-Kết quả cần có:
-
-```text
-RERUN CHECK: PASS
-```
-
-Phép kiểm tra này dùng ba snapshot mới nhất. Nó đối chiếu hash ZIP nguồn, kích thước và hash file raw, sau đó so sánh nội dung giữa các snapshot.
-
-### 6.6. Tạo sample
-
-```powershell
 python src/tao_sample.py
 ```
 
-Đầu ra:
+Kiểm tra ingestion rerun cần ít nhất ba snapshot. Pipeline Checkpoint 3 chỉ cần
+một snapshot hợp lệ, không bắt buộc ingest ba lần để bắt đầu processing.
 
-```text
-data/sample/ratings.csv
-data/sample/movies.csv
-data/sample/sample_info.json
-```
+### 6.2. Chạy pipeline Checkpoint 3
 
-### 6.7. Lưu log và evidence
-
-Ví dụ lưu log smoke test và kiểm tra raw trong PowerShell:
+Chọn snapshot mới nhất có manifest:
 
 ```powershell
-cmd /c "python src\env_check.py 2>&1" | Tee-Object -FilePath .\logs\env_check.txt
-cmd /c "python src\kiem_tra_raw.py 2>&1" | Tee-Object -FilePath .\logs\kiem_tra_raw.txt
+$cp3Manifest = Get-ChildItem ".\data\raw\movielens25m\ingest_date=*\run_*\manifest.json" |
+    Sort-Object FullName |
+    Select-Object -Last 1
+
+if ($null -eq $cp3Manifest) {
+    throw "Chua co raw snapshot. Hay chay ingestion truoc."
+}
+
+$cp3Snapshot = $cp3Manifest.Directory.FullName
+python src/pipeline.py --snapshot "$cp3Snapshot" --min-ratings 50
 ```
 
-Lưu phiên bản Java:
+Một lệnh python là entry point cho toàn bộ processing. Mặc định pipeline đối
+soát input full MovieLens 25M và SHA-256 trong manifest. --demo chỉ dành cho dữ
+liệu thử nhỏ, không dùng làm evidence full dataset.
+
+Snapshot dùng trong báo cáo đã có trên máy thực hiện dự án có thể chạy bằng:
 
 ```powershell
-cmd /c "java -version 2>&1" | Tee-Object -FilePath .\logs\java_version.txt
+python src/pipeline.py --snapshot "data/raw/movielens25m/ingest_date=2026-10-21/run_20261021T112109411641Z" --min-ratings 50
 ```
 
-Chép những log nhỏ cần dùng vào `docs/evidence/`. Khi chốt báo cáo, dùng log và manifest tương ứng với snapshot được trình bày.
+Nếu clone và ingest mới, run_id sẽ khác; dùng path thực tế của lần ingest đó.
+Chỉ dùng lần chạy có [SUCCESS] và summary.json chứa status=success để báo cáo.
 
-## 7. Kết quả kiểm chứng của checkpoint
+### 6.3. Kiểm tra processing rerun
 
-Các kết quả đã được ghi nhận trong quá trình chạy trên máy thực hiện dự án:
+Sau lần đầu thành công, có thể giữ lại summary để đối chiếu baseline:
 
-| Nội dung | Kết quả |
+```powershell
+$cp3Evidence = Join-Path ".\docs\evidence\checkpoint3" (Split-Path "$cp3Snapshot" -Leaf)
+Copy-Item "$cp3Evidence\summary.json" "$cp3Evidence\summary_first_run.json"
+```
+
+Giữ cố định cp3Snapshot và chạy lại:
+
+```powershell
+python src/pipeline.py --snapshot "$cp3Snapshot" --min-ratings 50
+```
+
+Output được overwrite trong thư mục snapshot. Với cùng input/config/code/environment,
+pipeline so sánh quality counts và digest movie_stats; cần có [RERUN] PASS.
+Đây là phép kiểm tra khác với ingestion rerun của Checkpoint 2.
+
+## 7. Transformations và chất lượng dữ liệu
+
+- Filter: ID dương; rating thuộc 0.5, 1.0, ..., 5.0; timestamp > 0 và không vượt
+  thời điểm ingest; title/genres không trống. Parse errors và invalid được cách ly.
+- Dedup: loại record trùng hoàn toàn trên các cột nghiệp vụ. Nếu còn nhiều record
+  khác nội dung cùng business key, dừng để xử lý xung đột có chủ đích.
+- Trim: chuẩn hóa khoảng trắng đầu/cuối title và genres.
+- Derive: đổi Unix giây sang UTC, tạo rating_ts_utc và rating_year.
+
+Grain ratings là một người dùng đánh giá một phim, business key mong đợi là
+(userId, movieId). Grain movies là một phim, key movieId phải unique.
+
+| Dataset | Input rows | Invalid | Exact duplicates removed | Clean rows |
+| --- | ---: | ---: | ---: | ---: |
+| ratings | 25.000.095 | 0 | 0 | 25.000.095 |
+| movies | 62.423 | 0 | 0 | 62.423 |
+
+Các kiểm tra null bắt buộc và parse_error cũng bằng 0 trong lần chạy được báo cáo.
+Không phát hiện vi phạm theo các quy tắc đã áp dụng; số dòng giữ nguyên vẫn cho
+phép transformations chuẩn hóa kiểu dữ liệu và tạo các cột thời gian.
+
+## 8. Join, aggregation và output
+
+Left join ratings với movies theo movieId, quan hệ many-to-one. Enriched giữ
+cờ has_metadata; unmatched được lưu riêng; KPI chỉ sử dụng matched ratings.
+
+| Chỉ số | Kết quả |
+| --- | ---: |
+| Ratings trước join | 25.000.095 |
+| Movies trước join | 62.423 |
+| Sau join | 25.000.095 |
+| Matched ratings | 25.000.095 |
+| Unmatched ratings | 0, tương đương 0% |
+| Duplicate movie key / rating pair groups sau dedup | 0 / 0 |
+| Số phim trong movie_stats | 59.047 |
+| Tổng rating_count | 25.000.095 |
+| Phim có rating_count >= 50 | 13.176 |
+
+Group keys: movieId, title, genres. Mỗi dòng movie_stats là một phim có ít nhất
+một rating matched. Cột KPI: rating_count=count(*), avg_rating=avg(rating),
+user_count=countDistinct(userId).
+
+Đối soát: input = invalid + exact duplicates removed + clean;
+joined_rows = clean ratings; sum(rating_count) = matched_rows.
+Từ số phim input/output suy ra 3.376 phim không có rating; điều này khác với
+unmatched ratings bằng 0.
+
+Output root: output/checkpoint3/<snapshot-name>/.
+
+| Thư mục Parquet | Nội dung |
 | --- | --- |
-| Smoke test | Spark đếm được 1.000.000 dòng |
-| `ratings.csv` | 25.000.095 dòng dữ liệu, không tính header |
-| `movies.csv` | 62.423 dòng dữ liệu, không tính header |
-| Spark inspection | Đọc được schema và dữ liệu mẫu |
-| Kiểm tra manifest | Raw khớp kích thước và SHA-256 đã ghi |
-| Kiểm tra chạy lại | Ba snapshot được kiểm tra có cùng nguồn và nội dung |
+| clean_ratings, clean_movies | Dữ liệu hợp lệ đã chuẩn hóa/dedup |
+| ratings_enriched | Ratings kèm metadata và has_metadata |
+| movie_stats | Thống kê theo phim |
+| rejected_ratings, rejected_movies | Dòng không hợp lệ và lý do |
+| unmatched_ratings | Ratings không khớp metadata |
 
-Log và manifest dùng để đối chiếu nằm trong `docs/evidence/` khi đã được đưa vào bản bàn giao. Người chạy lại cần xác nhận bằng kết quả mới trên môi trường của mình.
+Write mode overwrite theo snapshot, raw không bị sửa. Parquet có thể gồm nhiều
+file part-*.parquet. Các preview top_rated_movies.csv và most_rated_movies.csv
+được lưu trong evidence, tối đa 20 dòng mỗi file. Top rated áp dụng ngưỡng ít
+nhất 50 ratings; ngưỡng này là quy tắc minh họa, chưa được tối ưu.
 
-Schema toàn chuỗi được sử dụng ở bước đọc raw. Count và checksum không thay thế việc kiểm tra chất lượng ngữ nghĩa toàn bộ dữ liệu.
+## 9. Baseline, execution plan và reproducibility
 
-## 8. Quy ước raw, manifest và hành vi chạy lại
+| Nội dung | Giá trị |
+| --- | --- |
+| Runtime lần đầu | 256.977 giây |
+| Runtime rerun | 217.231 giây |
+| Input size | 681.299.086 bytes |
+| Input partitions | ratings 6; movies 1 |
+| Python / Java / Spark | 3.11.17 / 17.0.18 / 3.5.7 |
+| Master / timezone | local[2] / UTC |
+| Shuffle partitions / AQE | 200 / true |
+| Driver memory | 1 GB mặc định |
+| Rerun | PASS; quality counts và bảng KPI giữ nguyên |
 
-### 8.1. Quy ước đường dẫn
+Runtime gồm Spark startup, kiểm tra hash, quality, processing, ghi/đọc lại output,
+KPI validation, preview và digest; không gồm ingestion và spark.stop(). Chênh
+lệch hai runtime chưa phải benchmark trước/sau tối ưu.
+
+Plan được lưu bằng explain("formatted"):
+
+- explain_join.txt thể hiện **BroadcastHashJoin LeftOuter BuildRight** và
+  **BroadcastExchange** ở phía movies.
+- explain_aggregation.txt có **HashAggregate** và **Exchange (8)**, cho thấy
+  redistribution/shuffle trong aggregation.
+
+Đây là plan DataFrame đã lưu; join plan ghi isFinalPlan=false, không phải toàn
+bộ event log hay final AQE plan. Code không thêm broadcast hint, cache hoặc
+repartition; Spark có thể tự chọn broadcast/AQE theo cấu hình mặc định.
+
+Digest movie_stats của cả hai lần:
 
 ```text
-data/raw/movielens25m/ingest_date=YYYY-MM-DD/run_<UTC_TIMESTAMP>/
+15947f791ac9bca662c52fbbb6f1ebc4bc2d07f16cb8889118006ce7af6bb2bb
 ```
 
-Trong mỗi run có:
+Evidence snapshot được báo cáo:
 
-| Đường dẫn tương đối | Nội dung |
-| --- | --- |
-| `manifest.json` | Metadata của lần nạp |
-| `ml-25m/ratings.csv` | Bản raw của lịch sử rating |
-| `ml-25m/movies.csv` | Bản raw của danh mục phim |
-| `ml-25m/README.txt` | Tài liệu nguồn |
+- [Summary rerun](docs/evidence/checkpoint3/run_20261021T112109411641Z/summary.json).
+- [Summary lần đầu](docs/evidence/checkpoint3/run_20261021T112109411641Z/summary_first_run.json).
+- [Quality](docs/evidence/checkpoint3/run_20261021T112109411641Z/quality.json).
+- [Schemas](docs/evidence/checkpoint3/run_20261021T112109411641Z/schemas.txt).
+- [Top rated preview](docs/evidence/checkpoint3/run_20261021T112109411641Z/top_rated_movies.csv).
+- [Most rated preview](docs/evidence/checkpoint3/run_20261021T112109411641Z/most_rated_movies.csv).
+- [Báo cáo tổng hợp](reports/checkpoint3.md).
 
-`ingest_date` là ngày đưa dữ liệu vào hệ thống, không phải ngày người dùng đánh giá phim. Timestamp trong tên run được tạo theo UTC.
+## 10. Quy ước raw, manifest và sample
 
-### 8.2. Nội dung manifest
+Raw path: data/raw/movielens25m/ingest_date=YYYY-MM-DD/run_<UTC_TIMESTAMP>/.
+Mỗi snapshot có manifest.json và thư mục ml-25m chứa ratings.csv, movies.csv,
+README.txt. File paths trong manifest tương đối với thư mục snapshot.
+Manifest lưu nguồn, run_id, thời gian UTC, kích thước và SHA-256.
 
-Manifest ghi các trường chính:
+ingest_date là ngày nạp, không phải ngày người dùng đánh giá phim. Mỗi lần
+ingestion tạo snapshot mới; hiện chưa tự bỏ qua nguồn có cùng checksum.
+Count và checksum không thay thế quality checks ngữ nghĩa trong processing.
 
-- `dataset`: tên dataset.
-- `run_id`: định danh lần chạy.
-- `ingested_at_utc`: thời gian bắt đầu lần chạy theo UTC được code ghi nhận.
-- `source_url`: URL nguồn.
-- `source_zip`: đường dẫn ZIP local.
-- `source_sha256`: dấu vân tay của ZIP nguồn trên máy.
-- `status`: trạng thái thành công khi quá trình tạo manifest hoàn tất.
-- `validation_scope`: phạm vi kiểm tra được thực hiện trong ingestion.
-- `files`: đường dẫn tương đối, số byte và SHA-256 của từng file.
+Sample Checkpoint 2 lấy tối đa 100 record đầu của mỗi CSV, độc lập giữa hai file.
+Đây là mẫu thử đọc, không đại diện thống kê hoặc dùng để huấn luyện. Không dùng
+unmatched trên sample này để kết luận full dataset thiếu metadata.
 
-Đường dẫn file trong `files` được hiểu tương đối với thư mục chứa manifest. Vị trí của manifest xác định thư mục snapshot.
+## 11. Hạn chế và bước tiếp theo
 
-Checksum hiện được dùng để đối chiếu với dữ liệu đã ghi nhận trong hệ thống; code hiện tại chưa tự đối chiếu checksum do nhà phát hành công bố.
+- Mới kiểm chứng trên Spark local, chưa có replication/cluster nhiều máy.
+- Nhiều raw snapshots giống nhau làm tăng dung lượng.
+- Chưa tự động tải nguồn, bỏ qua snapshot trùng hoặc hoàn thiện recovery khi
+  ingestion bị gián đoạn.
+- Ngưỡng 50 ratings và baseline hiện tại chưa phải kết quả tối ưu.
+- ALS, đánh giá mô hình, API và dashboard chưa triển khai.
 
-### 8.3. Hành vi chạy lại
-
-- Mỗi lần ingestion tạo một snapshot mới theo run ID.
-- Snapshot cũ không bị ghi đè.
-- Cùng ZIP có thể tạo nhiều snapshot có nội dung giống nhau.
-- Hiện chưa tự bỏ qua nguồn có cùng checksum.
-- Các chương trình kiểm tra raw, kiểm tra manifest và tạo sample chọn snapshot mới nhất có manifest theo tên thư mục thời gian.
-- Chương trình kiểm tra chạy lại chọn ba snapshot mới nhất có manifest.
-
-Chỉ đọc một snapshot khi xử lý dữ liệu. Gom tất cả các run có thể làm đếm trùng cùng dữ liệu nguồn.
-
-## 9. Sample
-
-Mỗi CSV sample chứa tối đa 100 record đầu, giữ header và thứ tự record được chọn từ nguồn.
-
-Đây là mẫu để thử đọc, không phải mẫu đại diện thống kê và không dùng làm kết quả huấn luyện. Hai sample được lấy độc lập nên không bảo đảm mọi `movieId` trong sample ratings đều có trong sample movies.
-
-Nguồn và cách chọn mẫu được ghi trong `data/sample/sample_info.json`.
-
-## 10. Hạn chế và bước tiếp theo
-
-- Local storage chưa có replication hoặc khả năng chịu lỗi như hệ lưu trữ phân tán.
-- Spark mới chạy local, chưa có kiểm chứng triển khai nhiều máy.
-- Lưu nhiều snapshot giống nhau làm tăng dung lượng.
-- Chưa tự động tải nguồn hoặc bỏ qua snapshot trùng.
-- Chưa kiểm tra đầy đủ missing values, miền giá trị, duplicate hoặc quan hệ khóa.
-- Chưa hoàn thiện xử lý tình huống ingestion bị gián đoạn giữa chừng.
-
-Các bước tiếp theo là bổ sung quality checks, chuẩn hóa kiểu dữ liệu và timestamp, tạo clean layer/Parquet, sau đó chuẩn bị dữ liệu cho ALS. Đầu ra xử lý được lưu riêng để bảo toàn raw.
+Tiếp theo: hoàn thiện tài liệu/bản trình bày, chốt owner/deadline và commit;
+Buổi 9–10 khảo sát shuffle/partition và benchmark trong điều kiện tương đương.
 
