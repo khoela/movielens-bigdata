@@ -1,0 +1,58 @@
+{
+  "executed_at_utc": "2026-12-18T16:03:17.240629+00:00",
+  "fixture_snapshot": "data/fixtures/cp6_fixture",
+  "sandbox_output": "output/checkpoint6/test_sandbox",
+  "all_pass": true,
+  "passed_count": 6,
+  "total_count": 6,
+  "results": [
+    {
+      "test_id": "T01",
+      "expected": "exit=0; silver=(7r,4m); gold_movies=3; rating_sum=26.0; Q1=[(movieId=102, count=3, avg=4.0)]",
+      "actual": "exit=0; silver=(7r,4m); gold_movies=3; sum=26.0; Q1=[(movieId=102, count=3, avg=4.0)]",
+      "status": "PASS",
+      "evidence": "docs/evidence/checkpoint6/tests/t01_t02_t03_run1_log.txt",
+      "owner": "Khoa"
+    },
+    {
+      "test_id": "T02",
+      "expected": "ratings_rej=3 (invalid_rating/invalid_userId/parse_error); exact_dup=1; movies_rej=1; unmatched=1",
+      "actual": "ratings_rej=3 (invalid_rating;invalid_userId;parse_error;invalid_rating); exact_dup=1; movies_rej=1; unmatched=1",
+      "status": "PASS",
+      "evidence": "docs/evidence/checkpoint6/tests/t01_t02_t03_run1_log.txt",
+      "owner": "Phuc"
+    },
+    {
+      "test_id": "T03",
+      "expected": "raw=clean+rej+dup; joined=clean; sum(Silver)=sum(3 Gold)=26.0; cross_gold=True; serving=EXACT_MATCH",
+      "actual": "raw_r(11)=7+3+1; raw_m(5)=4+1+0; matched=6; sum(Silver=Gold=26.0); cross_gold=True; serving_vs_silver=EXACT_MATCH",
+      "status": "PASS",
+      "evidence": "docs/evidence/checkpoint6/tests/t01_t02_t03_run1_log.txt",
+      "owner": "Bao"
+    },
+    {
+      "test_id": "T04",
+      "expected": "exit=0; 6/6 logical SHA-256 identical; quality & serving equal; no row duplication",
+      "actual": "exit=0; 6/6_digests_equal=True; quality_equal=True; serving_equal=True",
+      "status": "PASS",
+      "evidence": "docs/evidence/checkpoint6/tests/t04_rerun_log.txt",
+      "owner": "Khoa"
+    },
+    {
+      "test_id": "T05",
+      "expected": "exit!=0; clear FAILED error log; prior sandbox Parquet output 100% unchanged",
+      "actual": "exit=1; clear_error=True; prior_output_unchanged=True (11 files)",
+      "status": "PASS",
+      "evidence": "docs/evidence/checkpoint6/tests/t05_fault_missing_input_log.txt",
+      "owner": "Thi"
+    },
+    {
+      "test_id": "T06",
+      "expected": "exit=0 after restoring valid input; logical digests & serving 100% equal to T01",
+      "actual": "exit=0; digests_equal_T01=True; serving_equal_T01=True",
+      "status": "PASS",
+      "evidence": "docs/evidence/checkpoint6/tests/t06_recovery_log.txt",
+      "owner": "Thi"
+    }
+  ]
+}

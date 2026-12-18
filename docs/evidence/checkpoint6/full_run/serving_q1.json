@@ -1,0 +1,106 @@
+{
+  "run_id": "e2e_20261218T160343Z_da612c",
+  "sql": "SELECT movieId, title, genres, rating_count, rating_sum, ROUND(avg_rating, 4) AS avg_rating_rounded, avg_rating, user_count FROM yearly_movie_kpi WHERE rating_year = 2019 AND rating_count >= 500 ORDER BY avg_rating DESC, rating_count DESC, movieId ASC LIMIT 10",
+  "rows": [
+    {
+      "movieId": 318,
+      "title": "Shawshank Redemption, The (1994)",
+      "genres": "Crime|Drama",
+      "rating_count": 3617,
+      "rating_sum": 15817.0,
+      "avg_rating_rounded": 4.373,
+      "avg_rating": 4.372961017417749,
+      "user_count": 3617
+    },
+    {
+      "movieId": 1203,
+      "title": "12 Angry Men (1957)",
+      "genres": "Drama",
+      "rating_count": 805,
+      "rating_sum": 3512.5,
+      "avg_rating_rounded": 4.3634,
+      "avg_rating": 4.363354037267081,
+      "user_count": 805
+    },
+    {
+      "movieId": 5618,
+      "title": "Spirited Away (Sen to Chihiro no kamikakushi) (2001)",
+      "genres": "Adventure|Animation|Fantasy",
+      "rating_count": 1934,
+      "rating_sum": 8347.0,
+      "avg_rating_rounded": 4.3159,
+      "avg_rating": 4.3159255429162355,
+      "user_count": 1934
+    },
+    {
+      "movieId": 3000,
+      "title": "Princess Mononoke (Mononoke-hime) (1997)",
+      "genres": "Action|Adventure|Animation|Drama|Fantasy",
+      "rating_count": 758,
+      "rating_sum": 3266.0,
+      "avg_rating_rounded": 4.3087,
+      "avg_rating": 4.308707124010554,
+      "user_count": 758
+    },
+    {
+      "movieId": 296,
+      "title": "Pulp Fiction (1994)",
+      "genres": "Comedy|Crime|Drama|Thriller",
+      "rating_count": 2879,
+      "rating_sum": 12347.0,
+      "avg_rating_rounded": 4.2886,
+      "avg_rating": 4.288641889544981,
+      "user_count": 2879
+    },
+    {
+      "movieId": 1221,
+      "title": "Godfather: Part II, The (1974)",
+      "genres": "Crime|Drama",
+      "rating_count": 1527,
+      "rating_sum": 6526.0,
+      "avg_rating_rounded": 4.2737,
+      "avg_rating": 4.273739358218729,
+      "user_count": 1527
+    },
+    {
+      "movieId": 858,
+      "title": "Godfather, The (1972)",
+      "genres": "Crime|Drama",
+      "rating_count": 2429,
+      "rating_sum": 10357.5,
+      "avg_rating_rounded": 4.2641,
+      "avg_rating": 4.26410045286126,
+      "user_count": 2429
+    },
+    {
+      "movieId": 2959,
+      "title": "Fight Club (1999)",
+      "genres": "Action|Crime|Drama|Thriller",
+      "rating_count": 3444,
+      "rating_sum": 14597.0,
+      "avg_rating_rounded": 4.2384,
+      "avg_rating": 4.238385598141695,
+      "user_count": 3444
+    },
+    {
+      "movieId": 1201,
+      "title": "Good, the Bad and the Ugly, The (Buono, il brutto, il cattivo, Il) (1966)",
+      "genres": "Action|Adventure|Western",
+      "rating_count": 817,
+      "rating_sum": 3448.0,
+      "avg_rating_rounded": 4.2203,
+      "avg_rating": 4.220318237454101,
+      "user_count": 817
+    },
+    {
+      "movieId": 44555,
+      "title": "Lives of Others, The (Das leben der Anderen) (2006)",
+      "genres": "Drama|Romance|Thriller",
+      "rating_count": 541,
+      "rating_sum": 2280.5,
+      "avg_rating_rounded": 4.2153,
+      "avg_rating": 4.215341959334566,
+      "user_count": 541
+    }
+  ]
+}

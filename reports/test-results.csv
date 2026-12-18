@@ -1,0 +1,7 @@
+test_id,expected,actual,status,evidence,owner
+T01,"exit=0; silver=(7r,4m); gold_movies=3; rating_sum=26.0; Q1=[(movieId=102, count=3, avg=4.0)]","exit=0; silver=(7r,4m); gold_movies=3; sum=26.0; Q1=[(movieId=102, count=3, avg=4.0)]",PASS,docs/evidence/checkpoint6/tests/t01_t02_t03_run1_log.txt,Khoa
+T02,ratings_rej=3 (invalid_rating/invalid_userId/parse_error); exact_dup=1; movies_rej=1; unmatched=1,ratings_rej=3 (invalid_rating;invalid_userId;parse_error;invalid_rating); exact_dup=1; movies_rej=1; unmatched=1,PASS,docs/evidence/checkpoint6/tests/t01_t02_t03_run1_log.txt,Phuc
+T03,raw=clean+rej+dup; joined=clean; sum(Silver)=sum(3 Gold)=26.0; cross_gold=True; serving=EXACT_MATCH,raw_r(11)=7+3+1; raw_m(5)=4+1+0; matched=6; sum(Silver=Gold=26.0); cross_gold=True; serving_vs_silver=EXACT_MATCH,PASS,docs/evidence/checkpoint6/tests/t01_t02_t03_run1_log.txt,Bao
+T04,exit=0; 6/6 logical SHA-256 identical; quality & serving equal; no row duplication,exit=0; 6/6_digests_equal=True; quality_equal=True; serving_equal=True,PASS,docs/evidence/checkpoint6/tests/t04_rerun_log.txt,Khoa
+T05,exit!=0; clear FAILED error log; prior sandbox Parquet output 100% unchanged,exit=1; clear_error=True; prior_output_unchanged=True (11 files),PASS,docs/evidence/checkpoint6/tests/t05_fault_missing_input_log.txt,Thi
+T06,exit=0 after restoring valid input; logical digests & serving 100% equal to T01,exit=0; digests_equal_T01=True; serving_equal_T01=True,PASS,docs/evidence/checkpoint6/tests/t06_recovery_log.txt,Thi

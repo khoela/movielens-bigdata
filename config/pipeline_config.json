@@ -1,0 +1,14 @@
+{
+  "mode": "full",
+  "snapshot": "data/raw/movielens25m/ingest_date=2026-10-21/run_20261021T112109411641Z",
+  "output_root": "output/checkpoint6/full_run",
+  "evidence_root": "docs/evidence/checkpoint6/full_run",
+  "monitoring_log": "docs/evidence/checkpoint6/monitoring_log.jsonl",
+  "master": "local[2]",
+  "min_ratings": 50,
+  "serve_year": 2019,
+  "min_year_ratings": 500,
+  "top_k": 10,
+  "parquet_codec": "snappy",
+  "shuffle_partitions": 200
+}

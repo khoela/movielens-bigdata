@@ -1,0 +1,215 @@
+{
+  "run_id": "e2e_20261218T160253Z_26de6a",
+  "status": "SUCCESS",
+  "mode": "fixture",
+  "git_commit": "9086526",
+  "started_at_utc": "2026-12-18T16:02:53.366964+00:00",
+  "finished_at_utc": "2026-12-18T16:03:16.597103+00:00",
+  "freshness_snapshot_utc": "2026-10-21T11:21:09.411641+00:00",
+  "total_runtime_seconds": 23.23,
+  "config": {
+    "mode": "fixture",
+    "snapshot": "data/fixtures/cp6_fixture",
+    "output_root": "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\output\\checkpoint6\\test_sandbox",
+    "evidence_root": "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\docs\\evidence\\checkpoint6\\tests\\run3_recovery",
+    "monitoring_log": "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\docs\\evidence\\checkpoint6\\tests\\sandbox_monitoring.jsonl",
+    "master": "local[2]",
+    "min_ratings": 2,
+    "serve_year": 2019,
+    "min_year_ratings": 2,
+    "top_k": 5,
+    "parquet_codec": "snappy",
+    "shuffle_partitions": 4
+  },
+  "environment": {
+    "python": "3.11.17",
+    "os": "Windows-10-10.0.26300-SP0",
+    "spark": "3.5.7",
+    "java": "17.0.18",
+    "master": "local[2]",
+    "shuffle_partitions": "4",
+    "parquet_codec": "snappy"
+  },
+  "stages": {
+    "ingest_verify": {
+      "status": "SUCCESS",
+      "elapsed_s": 0.003,
+      "bronze_bytes": 451,
+      "source_run_id": "cp6_fixture_v1"
+    },
+    "process_and_store": {
+      "status": "SUCCESS",
+      "elapsed_s": 22.172,
+      "silver_ratings_rows": 7,
+      "silver_movies_rows": 4,
+      "gold_movie_kpi_rows": 3,
+      "gold_yearly_movie_kpi_rows": 3,
+      "gold_yearly_summary_rows": 2
+    },
+    "serve": {
+      "status": "SUCCESS",
+      "elapsed_s": 1.012,
+      "q1_gold_elapsed_s": 0.3297,
+      "q1_rows": 1,
+      "q2_rows": 2,
+      "q3_rows": 2,
+      "q1_verified_against_silver": true
+    }
+  },
+  "quality": {
+    "bronze_immutable": true,
+    "ratings": {
+      "input_rows": 11,
+      "parse_error": 1,
+      "invalid_userId": 1,
+      "invalid_movieId": 0,
+      "invalid_rating": 2,
+      "invalid_timestamp": 0,
+      "invalid_rows": 3,
+      "null_userId": 0,
+      "null_movieId": 0,
+      "null_rating": 1,
+      "null_timestamp": 0,
+      "valid_rows_before_dedup": 8,
+      "clean_rows": 7,
+      "rejected_rows_persisted": 3,
+      "exact_duplicates_removed": 1,
+      "duplicate_key_groups": 0,
+      "rejection_reasons": [
+        "invalid_rating",
+        "invalid_userId",
+        "parse_error;invalid_rating"
+      ]
+    },
+    "movies": {
+      "input_rows": 5,
+      "parse_error": 0,
+      "invalid_movieId": 1,
+      "empty_title": 1,
+      "empty_genres": 0,
+      "invalid_rows": 1,
+      "null_movieId": 0,
+      "null_title": 1,
+      "null_genres": 0,
+      "valid_rows_before_dedup": 4,
+      "clean_rows": 4,
+      "rejected_rows_persisted": 1,
+      "exact_duplicates_removed": 0,
+      "duplicate_key_groups": 0,
+      "rejection_reasons": [
+        "invalid_movieId;empty_title"
+      ]
+    },
+    "join": {
+      "joined_rows": 7,
+      "unmatched_rows": 1,
+      "matched_rows": 6,
+      "matched_rating_sum": 26.0
+    },
+    "gold": {
+      "movie_kpi_rows": 3,
+      "yearly_movie_kpi_rows": 3,
+      "yearly_summary_rows": 2,
+      "total_rating_count": 6,
+      "total_rating_sum": 26.0,
+      "cross_gold_reconciled": true
+    }
+  },
+  "storage_stats": {
+    "silver_ratings_clean": {
+      "files": 2,
+      "bytes": 3133,
+      "mb": 0.003
+    },
+    "silver_movies_clean": {
+      "files": 1,
+      "bytes": 1146,
+      "mb": 0.0011
+    },
+    "silver_ratings_enriched": {
+      "files": 2,
+      "bytes": 4945,
+      "mb": 0.0047
+    },
+    "gold_movie_kpi": {
+      "files": 1,
+      "bytes": 2824,
+      "mb": 0.0027
+    },
+    "gold_yearly_movie_kpi": {
+      "files": 1,
+      "bytes": 2509,
+      "mb": 0.0024
+    },
+    "gold_yearly_summary": {
+      "files": 1,
+      "bytes": 1606,
+      "mb": 0.0015
+    }
+  },
+  "logical_digests": {
+    "silver_ratings_by_year_sha256": "a23dd4413b46d45705626a3288f7b5023f17831a29be05a2420017c6594b93b8",
+    "silver_movies_sha256": "8537f995f2c620e541df93f924201e83397fc14d3b5f15c21193047c01a3332a",
+    "gold_movie_kpi_sha256": "054c644f5a02cd58daf27f17fc29ca6238f510757dabc87df8265d4014a35766",
+    "gold_yearly_movie_kpi_sha256": "e7bf35ed1545b6de981185e2cbb412e9ee93e2a6a0b58e79d07fee4595d09775",
+    "gold_yearly_summary_sha256": "8503f382893868d3312041ee9e61c800190e8988833334557b64b2306ac83591",
+    "cp3_cp4_compat_sha256": "135ebb0503809f95e7dfa9f655ac72f0091e4da6f3ed2b2362aa64b354cabc85"
+  },
+  "serving": {
+    "q1_year": 2019,
+    "q1_min_ratings": 2,
+    "q1_rows": [
+      {
+        "movieId": 102,
+        "title": "Beta Classic, The (2019)",
+        "genres": "Comedy|Drama",
+        "rating_count": 3,
+        "rating_sum": 12.0,
+        "avg_rating_rounded": 4.0,
+        "avg_rating": 4.0,
+        "user_count": 3
+      }
+    ],
+    "q2_rows": [
+      {
+        "movieId": 101,
+        "title": "Alpha Movie (2018)",
+        "genres": "Drama|Action",
+        "rating_count": 2,
+        "rating_sum": 9.0,
+        "avg_rating_rounded": 4.5,
+        "avg_rating": 4.5,
+        "user_count": 2
+      },
+      {
+        "movieId": 102,
+        "title": "Beta Classic, The (2019)",
+        "genres": "Comedy|Drama",
+        "rating_count": 3,
+        "rating_sum": 12.0,
+        "avg_rating_rounded": 4.0,
+        "avg_rating": 4.0,
+        "user_count": 3
+      }
+    ],
+    "q3_rows": [
+      {
+        "rating_year": 2018,
+        "total_ratings": 2,
+        "distinct_movies": 1,
+        "rating_sum": 9.0,
+        "avg_rating_rounded": 4.5,
+        "avg_rating": 4.5
+      },
+      {
+        "rating_year": 2019,
+        "total_ratings": 4,
+        "distinct_movies": 2,
+        "rating_sum": 17.0,
+        "avg_rating_rounded": 4.25,
+        "avg_rating": 4.25
+      }
+    ],
+    "q1_verified_against_silver": true
+  }
+}

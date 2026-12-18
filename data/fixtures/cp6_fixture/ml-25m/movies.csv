@@ -1,0 +1,6 @@
+movieId,title,genres
+101,"Alpha Movie (2018)",Drama|Action
+102,"Beta Classic, The (2019)",Comedy|Drama
+103,"Gamma Sci-Fi (2019)",Sci-Fi
+104,"Delta Unrated (2019)",Documentary
+-5,"",Drama

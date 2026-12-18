@@ -1,0 +1,16 @@
+{
+  "run_id": "e2e_20261218T160225Z_e2ff69",
+  "sql": "SELECT movieId, title, genres, rating_count, rating_sum, ROUND(avg_rating, 4) AS avg_rating_rounded, avg_rating, user_count FROM yearly_movie_kpi WHERE rating_year = 2019 AND rating_count >= 2 ORDER BY avg_rating DESC, rating_count DESC, movieId ASC LIMIT 5",
+  "rows": [
+    {
+      "movieId": 102,
+      "title": "Beta Classic, The (2019)",
+      "genres": "Comedy|Drama",
+      "rating_count": 3,
+      "rating_sum": 12.0,
+      "avg_rating_rounded": 4.0,
+      "avg_rating": 4.0,
+      "user_count": 3
+    }
+  ]
+}

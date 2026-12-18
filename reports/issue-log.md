@@ -1,0 +1,9 @@
+# Issue Log — Checkpoint 6 (Nhóm 5 · MovieLens 25M)
+
+**Trạng thái nghiệm thu thử:** **CONDITIONAL** (0 lỗi P0 chặn demo; pipeline E2E 25M chạy PASS, T01–T06 PASS 6/6; còn 1 hạng mục P1 mở rộng mô hình ALS/Serving cho bảo vệ cuối kỳ P7 và 2 hạng mục P2 vận hành/tài liệu).
+
+| ID | Severity | Mô tả / Evidence | Người phụ trách | Hạn | Test xác nhận | Trạng thái |
+| --- | :---: | --- | --- | --- | --- | :---: |
+| **I01** | **P1** | Serving hiện mới phục vụ popularity & yearly KPI fallback (`gold/movie_kpi`, `gold/yearly_movie_kpi`), chưa tích hợp tầng gợi ý cá nhân hóa ALS (RMSE, Recall@10, Top-10 per user) cho bảo vệ P7. *Evidence:* `src/serve_query.py`, `reports/checkpoint5.md`. | Nguyễn Cửu Quốc Bảo & Nguyễn Đình Thi | Trước Buổi 15 (24/12/2026) | Chạy train/eval ALS trên `silver/ratings_clean`, lưu bảng Top-10 + kiểm thử T07 (API/query trả đủ 10 phim chưa xem, cold-start fallback từ `gold/movie_kpi`). | OPEN |
+| **I02** | **P2** | `mode("overwrite")` trên local filesystem chưa có tính nguyên tử (ACID) giữa nhiều thư mục Silver/Gold khi tiến trình bị ngắt giữa chừng (fail-fast đã bảo vệ ở bước validate input/config như T05, nhưng crash giữa lúc đang ghi Parquet vẫn có rủi ro partial write). *Evidence:* `src/run_e2e.py`, `docs/evidence/checkpoint6/tests/t05_fault_missing_input_log.txt`. | Lê Văn Đăng Khoa | Trước Buổi 15 (24/12/2026) | Ghi sang thư mục staging tạm theo `run_id` và chỉ swap/publish sau khi Quality Gate PASS; retest T05–T06 PASS. | OPEN |
+| **I03** | **P2** | Phân vùng biên `rating_year=1995` chỉ có 3 dòng (file `2.5 KB`) và cần quay video demo dự phòng (tách biệt với demo live) phòng sự cố mạng/máy chiếu Buổi 15. *Evidence:* `docs/evidence/checkpoint5/run_20261021T112109411641Z/tree_layout.txt`. | Nguyễn Đình Hữu Phúc | Trước Buổi 15 (24/12/2026) | Kiểm tra chéo 2 thành viên chạy lại `python src/run_tests_cp6.py` + `python src/serve_query.py` trên máy thứ 2 đạt 6/6 PASS; lưu video dự phòng. | OPEN |

@@ -1,0 +1,7 @@
+cmd=C:\Users\LOQ\anaconda3\envs\movielens\python.exe C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\run_e2e.py --config C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\config\fixture_config.json --output-root C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\output\checkpoint6\test_sandbox --evidence-root C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\docs\evidence\checkpoint6\tests\fault_missing_snapshot --monitoring-log C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\docs\evidence\checkpoint6\tests\sandbox_monitoring.jsonl --snapshot data/fixtures/non_existent_snapshot_for_t05
+exit_code=1
+--- STDOUT ---
+
+--- STDERR ---
+[e2e_20261218T160252Z_70f94d] [E2E FAILED] FileNotFoundError: Thiếu manifest.json tại snapshot: C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\data\fixtures\non_existent_snapshot_for_t05
+

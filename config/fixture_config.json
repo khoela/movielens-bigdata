@@ -1,0 +1,14 @@
+{
+  "mode": "fixture",
+  "snapshot": "data/fixtures/cp6_fixture",
+  "output_root": "output/checkpoint6/fixture_run",
+  "evidence_root": "docs/evidence/checkpoint6/fixture_run",
+  "monitoring_log": "docs/evidence/checkpoint6/fixture_monitoring_log.jsonl",
+  "master": "local[2]",
+  "min_ratings": 2,
+  "serve_year": 2019,
+  "min_year_ratings": 2,
+  "top_k": 5,
+  "parquet_codec": "snappy",
+  "shuffle_partitions": 4
+}

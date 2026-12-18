@@ -1,0 +1,20 @@
+{
+  "dataset": "MovieLens 25M Synthetic Fixture (CP6 Integration Tests)",
+  "run_id": "cp6_fixture_v1",
+  "ingested_at_utc": "2026-10-21T11:21:09.411641+00:00",
+  "source_url": "synthetic-fixture-for-cp6-testing",
+  "status": "success",
+  "validation_scope": "deterministic fixture with known expected outputs for T01-T06",
+  "files": [
+    {
+      "path": "ml-25m/ratings.csv",
+      "bytes": 264,
+      "sha256": "4bdb09b62f8e3f920b30efc38f6517fa7b645203e8c842468cbaddbb39df4be8"
+    },
+    {
+      "path": "ml-25m/movies.csv",
+      "bytes": 187,
+      "sha256": "d9fae5a3acedb3a99fc85723def0b07923d938210a8d4a1131b405b7a798b1f4"
+    }
+  ]
+}

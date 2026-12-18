@@ -1,0 +1,27 @@
+cmd=C:\Users\LOQ\anaconda3\envs\movielens\python.exe C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\src\run_e2e.py --config C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\config\fixture_config.json --output-root C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\output\checkpoint6\test_sandbox --evidence-root C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\docs\evidence\checkpoint6\tests\run1 --monitoring-log C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\docs\evidence\checkpoint6\tests\sandbox_monitoring.jsonl
+exit_code=0
+--- STDOUT ---
+[e2e_20261218T160156Z_fb2f38] [STAGE 1/3 ingest_verify] PASS | snapshot=cp6_fixture_v1
+[e2e_20261218T160156Z_fb2f38] [STAGE 2/3 process_and_store] PASS | clean_r=7 rej_r=3 dup_r=1 | matched=6 unmatched=1 | gold_sum=26.0
+[e2e_20261218T160156Z_fb2f38] [STAGE 3/3 serve] PASS | q1_rows=1 (0.3011s) | top1=Beta Classic, The (2019)
+[e2e_20261218T160156Z_fb2f38] [E2E SUCCESS] total_runtime=27.913s | evidence=C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\docs\evidence\checkpoint6\tests\run1
+SUCCESS: The process with PID 18128 (child process of PID 12800) has been terminated.
+SUCCESS: The process with PID 12800 (child process of PID 33772) has been terminated.
+SUCCESS: The process with PID 33772 (child process of PID 20132) has been terminated.
+
+--- STDERR ---
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+
+[Stage 0:>                                                          (0 + 1) / 1]
+
+                                                                                
+
+[Stage 6:>                                                          (0 + 1) / 1]
+
+                                                                                
+
+[Stage 94:>                                                         (0 + 1) / 1]
+
+                                                                                
+

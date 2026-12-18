@@ -1,8 +1,8 @@
-﻿﻿<!-- HANDOVER_CP5 -->
+﻿﻿<!-- HANDOVER_CP6 -->
 # Hệ thống gợi ý phim cá nhân hóa ở quy mô lớn — MovieLens 25M
 
 **Nhóm 5:** Lê Văn Đăng Khoa · Nguyễn Cửu Quốc Bảo · Nguyễn Đình Thi · Nguyễn Đình Hữu Phúc
-**Trạng thái:** Đã hoàn thành **5/7 checkpoint (CP1–CP5)** trên đầy đủ **25.000.095 ratings** và **62.423 movies** · Cập nhật: **18/12/2026**.
+**Trạng thái:** Đã hoàn thành **6/7 checkpoint (CP1–CP6)** trên đầy đủ **25.000.095 ratings** và **62.423 movies** · **Readiness CP6:** **`CONDITIONAL`** (0 P0, 6/6 test T01–T06 PASS) · Cập nhật: **18/12/2026**.
 
 ---
 
@@ -14,12 +14,54 @@
 | **CP2** | Ingestion từ ZIP, raw snapshot bất biến, `manifest.json`, SHA-256, kiểm đếm và ingestion rerun | Hoàn thành |
 | **CP3** | Explicit schema, quality checks, exact dedup, uniqueness, UTC, left join, Parquet, `movie_stats` và rerun PASS | Hoàn thành |
 | **CP4** | Benchmark baseline/after (1 warm-up + 3 measured runs), tối ưu **E01** (`635.156s → 191.333s`, giảm `69.88%`, speedup `3.32×`), correctness PASS, **KEEP E01** | Hoàn thành (Frozen `13ed66c`) |
-| **CP5** | **Storage & Serving:** Kiến trúc Medallion 4 tầng (Bronze → Silver Parquet phân vùng `rating_year` → Gold 3 bảng KPI → Serving Spark SQL); benchmark CSV vs Parquet (giảm **82.99%** dung lượng, nhanh hơn **12.56×** trên Silver; Gold Serving **0.177s**); Quality Gate & **RERUN PASS** | **Hoàn thành** |
-| **CP6–7** | Kafka Streaming (Buổi 13), huấn luyện ALS từ Silver, sinh Top-10 cá nhân hóa, MongoDB/API Serving (P95 ≤ 2s) và Dashboard | Kế tiếp |
+| **CP5** | Storage & Serving: Medallion 4 tầng (Bronze → Silver Parquet `partitionBy(rating_year)` → Gold 3 KPI marts → Spark SQL Serving); giảm **82.99%** đĩa, nhanh hơn **12.56×** trên Silver, Gold **0.177s**; RERUN PASS | Hoàn thành (`9086526`) |
+| **CP6** | **Tích hợp E2E, Kiểm thử & Nghiệm thu thử:** 1 lệnh chạy trọn luồng (`src/run_e2e.py`) + config JSON + structured monitoring JSONL (`run_id=e2e_20261218T160343Z_da612c`, `377.031s`, `SUCCESS`); bộ test PySpark **T01–T06 đạt 6/6 PASS** trong sandbox (`src/run_tests_cp6.py`); `issue-log.md` (0 P0, 1 P1, 2 P2) | **Hoàn thành** |
+| **CP7** | Hoàn thiện ALS + Top-10 cá nhân hóa (I01), staging atomic swap (I02), chạy chéo máy thứ 2 & bảo vệ cuối kỳ Buổi 15 | Kế tiếp |
 
 ---
 
-## 2. Kiến trúc lưu trữ & Quyết định thiết kế (Checkpoint 5)
+## 2. Tích hợp End-to-End, Kiểm thử & Monitoring (Checkpoint 6)
+
+### 2.1. Chạy thử ngay (Prerequisites, Setup, Run & Verify — đủ 5 mục bàn giao)
+- **Prerequisites:** Windows 10/11 (PowerShell), Conda env `movielens` (Python `3.11.17`, OpenJDK `17.0.18`, PySpark `3.5.7` trong `requirements.txt`), Hadoop native binaries tại `C:\hadoop\bin\{winutils.exe, hadoop.dll}`. Xem biến mẫu tại [`.env.example`](.env.example) (không commit secret).
+- **Data & Fixture:** Full dataset nguồn [GroupLens MovieLens 25M](https://grouplens.org/datasets/movielens/25m/) (giữ local, loại trừ khỏi Git). Để chạy kiểm thử ngay sau khi clone mà không cần tải 681 MB, repo đính kèm bộ fixture tổng hợp nhỏ tại [`data/fixtures/cp6_fixture/`](data/fixtures/cp6_fixture/README.md).
+- **Lệnh chạy & xác minh (1 lệnh duy nhất):**
+
+```powershell
+cd "C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata"
+conda activate movielens
+$env:HADOOP_HOME = "C:\hadoop"
+$env:Path = "$env:HADOOP_HOME\bin;$env:Path"
+
+# A. Chạy trọn luồng 1 lệnh trên Fixture chuẩn (~15 giây, không cần dữ liệu 681 MB)
+python src\run_e2e.py --config config\fixture_config.json
+
+# B. Chạy tự động 6 bài test tích hợp PySpark T01–T06 trong sandbox (~60–90 giây -> 6/6 PASS)
+python src\run_tests_cp6.py
+
+# C. Chạy trọn luồng 1 lệnh trên FULL MovieLens 25M (~5–6 phút -> monitoring_log.jsonl)
+python src\run_e2e.py --config config\pipeline_config.json
+
+# D. Demo nhanh Serving Q1/Q2/Q3 trên Gold FULL 25M (~17 giây gồm khởi động Spark)
+python src\serve_query.py --year 2019 --min-year-ratings 500 --top-k 10
+```
+
+### 2.2. Kết quả chạy E2E & Kiểm thử T01–T06 đã kiểm chứng
+- **FULL 25M E2E (`e2e_20261218T160343Z_da612c`):** `exit=0`, `377.031s` (`ingest_verify` 0.60s → `process_and_store` 372.04s → `serve` 4.36s, riêng SQL Q1 trên Gold `0.5136s`), đối khớp `25,000,095` ratings, `gold_rating_sum = 88,346,697.0`, SHA-256 CP3/CP4 `15947f79...bb2bb`, ghi sạch 1 bản ghi JSON không secret vào [`monitoring_log.jsonl`](docs/evidence/checkpoint6/monitoring_log.jsonl).
+- **Test tích hợp T01–T06 ([`reports/test-results.csv`](reports/test-results.csv)):**
+  - **T01 (Happy path):** PASS — Fixture 11r/5m → Silver `(7r, 4m)`, Gold 3 phim (`sum=26.0`), Q1 đúng `movieId=102 (count=3, avg=4.0)`.
+  - **T02 (Quality):** PASS — Cách ly đúng `3` rating lỗi (`invalid_rating`, `invalid_userId`, `parse_error`), `1` duplicate, `1` movie lỗi, `1` unmatched.
+  - **T03 (Reconciliation):** PASS — `raw = clean + rej + dup`, `sum(Silver) = sum(3 Gold) = 26.0`, cross-Gold 0 lệch, Serving `EXACT_MATCH`.
+  - **T04 (Rerun):** PASS — Chạy lại khớp `6/6` SHA-256 logic, 0 nhân đôi (FULL 25M: `7/7` SHA-256 PASS).
+  - **T05 (Fault safety):** PASS — Thiếu snapshot trong sandbox trả `exit=1`, log lỗi rõ ràng, **11/11 file Parquet cũ nguyên vẹn 100%**.
+  - **T06 (Recovery):** PASS — Khôi phục input chuẩn & chạy lại trả `exit=0`, kết quả logic & Serving khớp 100% T01.
+- **Sản phẩm Checkpoint 6:** [`src/run_e2e.py`](src/run_e2e.py), [`src/run_tests_cp6.py`](src/run_tests_cp6.py), [`config/pipeline_config.json`](config/pipeline_config.json), [`config/fixture_config.json`](config/fixture_config.json), [`reports/checkpoint6.md`](reports/checkpoint6.md), [`reports/test-results.csv`](reports/test-results.csv), [`reports/benchmark-cp6.csv`](reports/benchmark-cp6.csv), [`reports/issue-log.md`](reports/issue-log.md), [`reports/BigData_DoAn6_Checkpoint6_Report_Nhom5.pptx`](reports/BigData_DoAn6_Checkpoint6_Report_Nhom5.pptx), [`docs/huong_dan_checkpoint6.md`](docs/huong_dan_checkpoint6.md).
+- **Giới hạn & Readiness (`CONDITIONAL`):** Chạy local `local[2]`, batch định kỳ (không streaming real-time); 0 lỗi P0, còn I01 (P1: tích hợp ALS + Top-10 cá nhân hóa), I02 (P2: staging atomic swap), I03 (P2: kiểm tra chéo máy thứ 2 + video dự phòng) được phân công rõ hạn `24/12/2026` trong [`reports/issue-log.md`](reports/issue-log.md).
+
+---
+
+<!-- HANDOVER_CP5 -->
+## Chi tiết kiến trúc & benchmark từ Checkpoint 5 (Storage & Serving)
 
 ### 2.1. Sơ đồ 4 tầng Bronze → Silver → Gold → Serving
 
