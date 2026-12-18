@@ -80,7 +80,7 @@ python src\benchmark_storage.py --year 2019 --min-year-ratings 500 --top-k 10 --
 | Storage benchmark runner (CSV vs Parquet) | `src/benchmark_storage.py` |
 | Báo cáo Checkpoint 5 | `reports/checkpoint5.md` |
 | Nội dung 6 slide + kịch bản pitch + 5 câu phản biện | `reports/slides_checkpoint5.md` |
-| Slide trình chiếu PowerPoint (6 slide) | `reports/Checkpoint5_Storage_Serving.pptx` |
+| Slide trình chiếu PowerPoint (6 slide theo template mẫu) | `reports/BigData_DoAn5_Checkpoint5_Report_Nhom5.pptx` |
 | Log benchmark lưu trữ | `reports/benchmark_storage.csv` |
 | Hướng dẫn tái lập & demo 2 phút | `docs/huong_dan_checkpoint5.md` |
 | Evidence FULL CP5 (JSON, CSV, schemas, layout, plans) | `docs/evidence/checkpoint5/run_20261021T112109411641Z/` |

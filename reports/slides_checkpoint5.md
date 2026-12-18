@@ -1,7 +1,7 @@
 # Checkpoint 5 — Nội dung 6 Slide Báo cáo & Kịch bản Pitch (6 phút)
 
 > Bám sát 100% template **CHECKPOINT 5 / BÁO CÁO NHÓM (Buổi 12 · 6 slide)** và kịch bản workshop **3 phút kiến trúc/thiết kế · 2 phút demo & benchmark/quality · 1 phút phản biện**.
-> File PowerPoint hoàn chỉnh được sinh tại: `reports/Checkpoint5_Storage_Serving.pptx`.
+> File PowerPoint hoàn chỉnh (làm trực tiếp trên template mẫu `BigData_DoAn5_Checkpoint5_Report_Template.pptx`) tại: `reports/BigData_DoAn5_Checkpoint5_Report_Nhom5.pptx`.
 
 ---
 

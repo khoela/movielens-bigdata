@@ -8,7 +8,7 @@
 
 | Thông tin | Kết quả |
 | --- | --- |
-| Nhóm / thành viên | Lê Văn Đăng Khoa, Nguyễn Cửu Quốc Bảo, Nguyễn Đình Thi, Nguyễn Đình Hữu Phúc |
+| Nhóm / thành viên | Nhóm 5 — Lê Văn Đăng Khoa, Nguyễn Cửu Quốc Bảo, Nguyễn Đình Thi, Nguyễn Đình Hữu Phúc |
 | Đề tài | Hệ thống gợi ý phim cá nhân hóa ở quy mô lớn (MovieLens 25M) |
 | Repo GitHub | https://github.com/khoela/movielens-bigdata |
 | Commit CP4 (frozen baseline) | `13ed66c` (giữ nguyên `src/pipeline.py` đã áp dụng E01 và toàn bộ raw snapshot) |
@@ -226,7 +226,7 @@ LIMIT 10
 ## 8. Danh mục bằng chứng (Evidence Artifacts)
 
 - Mã nguồn CP5: `src/storage_pipeline.py`, `src/serve_query.py`, `src/benchmark_storage.py` (CP4 `src/pipeline.py` giữ nguyên không thay đổi).
-- Báo cáo & hướng dẫn: `reports/checkpoint5.md`, `reports/slides_checkpoint5.md`, `reports/Checkpoint5_Storage_Serving.pptx`, `reports/benchmark_storage.csv`, `docs/huong_dan_checkpoint5.md`.
+- Báo cáo & hướng dẫn: `reports/checkpoint5.md`, `reports/slides_checkpoint5.md`, `reports/BigData_DoAn5_Checkpoint5_Report_Nhom5.pptx`, `reports/benchmark_storage.csv`, `docs/huong_dan_checkpoint5.md`.
 - Thư mục evidence nhỏ (tracked trong Git): `docs/evidence/checkpoint5/run_20261021T112109411641Z/`
   - `summary.json`, `summary_first_run.json`, `rerun_comparison.json`, `quality.json`
   - `schemas.txt`, `tree_layout.txt`, `samples/*.csv`
