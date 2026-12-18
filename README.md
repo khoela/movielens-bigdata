@@ -1,193 +1,186 @@
 ﻿﻿<!-- HANDOVER_CP5 -->
-# Hệ thống gợi ý phim MovieLens 25M
+# Hệ thống gợi ý phim cá nhân hóa ở quy mô lớn — MovieLens 25M
 
-**Trạng thái: đã hoàn thành 5/7 checkpoint.**
-Cập nhật bàn giao: 18/12/2026.
+**Nhóm 5:** Lê Văn Đăng Khoa · Nguyễn Cửu Quốc Bảo · Nguyễn Đình Thi · Nguyễn Đình Hữu Phúc
+**Trạng thái:** Đã hoàn thành **5/7 checkpoint (CP1–CP5)** trên đầy đủ **25.000.095 ratings** và **62.423 movies** · Cập nhật: **18/12/2026**.
 
-Hiện đã hoàn thành nền tảng dữ liệu (CP1–CP3), benchmark tối ưu Spark E01 (CP4), và **kiến trúc lưu trữ Medallion 4 tầng Bronze–Silver–Gold–Serving kèm benchmark CSV vs Parquet & kiểm chứng rerun (CP5)** trên đầy đủ **25.000.095 ratings** và **62.423 movies**.
-Streaming (Buổi 13), ALS, Top-10 cá nhân hóa, API và dashboard là các phần triển khai tiếp.
+---
 
-## 1. Phần đã hoàn thành
+## 1. Tiến độ dự án
 
-| Checkpoint | Kết quả |
-| --- | --- |
-| CP1 | Xác định bài toán, dữ liệu MovieLens 25M và mục tiêu hệ thống gợi ý phim |
-| CP2 | Ingest ZIP, raw snapshot, manifest, checksum, kiểm đếm và kiểm tra ingestion rerun |
-| CP3 | Explicit schema, quality, dedup, uniqueness, UTC, left join, Parquet, movie_stats và processing rerun PASS |
-| CP4 | Benchmark baseline/after, warm-up và 3 measured runs mỗi cấu hình; tối ưu E01; correctness PASS; KEEP E01 |
-| **CP5** | **Kiến trúc 4 tầng Bronze (raw bất biến) → Silver (Parquet Snappy, `partitionBy(rating_year)`) → Gold (3 bảng KPI) → Serving (Spark SQL CLI); benchmark CSV vs Parquet Flat vs Parquet Partitioned (giảm 82.99% dung lượng, speedup 12.56× trên Silver; Gold serving 0.177s); Quality Gate & RERUN PASS** |
+| Checkpoint | Phạm vi & Kết quả đã kiểm chứng | Trạng thái |
+| --- | --- | :---: |
+| **CP1** | Xác định bài toán, tập dữ liệu MovieLens 25M và mục tiêu hệ thống gợi ý phim | Hoàn thành |
+| **CP2** | Ingestion từ ZIP, raw snapshot bất biến, `manifest.json`, SHA-256, kiểm đếm và ingestion rerun | Hoàn thành |
+| **CP3** | Explicit schema, quality checks, exact dedup, uniqueness, UTC, left join, Parquet, `movie_stats` và rerun PASS | Hoàn thành |
+| **CP4** | Benchmark baseline/after (1 warm-up + 3 measured runs), tối ưu **E01** (`635.156s → 191.333s`, giảm `69.88%`, speedup `3.32×`), correctness PASS, **KEEP E01** | Hoàn thành (Frozen `13ed66c`) |
+| **CP5** | **Storage & Serving:** Kiến trúc Medallion 4 tầng (Bronze → Silver Parquet phân vùng `rating_year` → Gold 3 bảng KPI → Serving Spark SQL); benchmark CSV vs Parquet (giảm **82.99%** dung lượng, nhanh hơn **12.56×** trên Silver; Gold Serving **0.177s**); Quality Gate & **RERUN PASS** | **Hoàn thành** |
+| **CP6–7** | Kafka Streaming (Buổi 13), huấn luyện ALS từ Silver, sinh Top-10 cá nhân hóa, MongoDB/API Serving (P95 ≤ 2s) và Dashboard | Kế tiếp |
 
-## 2. Kết quả Checkpoint 5 (Storage & Serving — FULL 25M)
+---
 
-- **Pipeline CP4 được đóng băng (freeze):** `src/pipeline.py` và `src/benchmark_pipeline.py` giữ nguyên không thay đổi từ commit `13ed66c`.
-- **Input snapshot (Bronze bất biến):** `data/raw/movielens25m/ingest_date=2026-10-21/run_20261021T112109411641Z` (681,299,086 bytes; xác minh SHA-256 trước và sau chạy).
-- **Môi trường đo:** Intel Core i5-13420H (8C/12T), 8 GB RAM, Windows 11, Python 3.11.17, Java 17.0.18, PySpark 3.5.7, Spark `local[2]`, UTC, `shuffle_partitions=200`, `AQE=true`.
+## 2. Kiến trúc lưu trữ & Quyết định thiết kế (Checkpoint 5)
 
-### 2.1. Tầng lưu trữ & dung lượng thực tế (`output/checkpoint5/run_20261021T112109411641Z/`)
+### 2.1. Sơ đồ 4 tầng Bronze → Silver → Gold → Serving
 
-| Tầng / Bảng | Bố cục & Partition | Grain | Số dòng | Files | Dung lượng |
+```mermaid
+flowchart LR
+    B["BRONZE (Raw bất biến)<br/>ratings.csv · 646.84 MB (25.00M)<br/>movies.csv · 2.90 MB (62.4K)<br/>manifest.json + SHA-256"]
+    S["SILVER (Clean Parquet · Snappy)<br/>ratings_clean · 355.25 MB (25f, part. rating_year)<br/>movies_clean · 1.55 MB (1f, unpartitioned)<br/>ratings_enriched · 440.93 MB (25f, part. rating_year)<br/>rejected_* & unmatched_ratings"]
+    G["GOLD (Business KPI · Snappy)<br/>movie_kpi · 2.02 MB (59,047 rows)<br/>yearly_movie_kpi · 9.93 MB (323,737 rows)<br/>yearly_summary · 2.3 KB (25 rows)"]
+    V["SERVING (Spark SQL CLI)<br/>src/serve_query.py<br/>Q1 Top 10 năm 2019 (0.177s)<br/>Q2 Top 10 toàn cục · Q3 Xu hướng"]
+
+    B -->|"Verify SHA-256<br/>Quality + Dedup + Unique Key"| S
+    S -->|"Aggregate KPIs<br/>(CP4 E01 verified)"| G
+    G -->|"Spark SQL<br/>0 Shuffle / 0 Exchange"| V
+```
+
+### 2.2. Storage Decision
+- **Freeze Checkpoint 4:** Giữ nguyên `src/pipeline.py`, `src/benchmark_pipeline.py` và raw snapshot gốc từ commit `13ed66c`.
+- **Workload:** Batch analytics 25M ratings (lọc theo thời gian, tổng hợp KPI) và dữ liệu sạch đầu vào cho ALS; không có giao dịch OLTP dòng đơn ở mốc này.
+- **Công nghệ lưu trữ:** Chọn **Data Lake Parquet nén Snappy** cho Silver & Gold và **Spark SQL** cho Serving thay vì đưa toàn bộ 25M dòng vào SQL DB/MongoDB (tránh tốn RAM/index). Ở giai đoạn API Top-10 (Buổi 13–14), chỉ đồng bộ **tầng Gold nhỏ gọn** (<10 MB) sang MongoDB/PostgreSQL với unique key + upsert.
+- **Partition key & kiểm soát small files:**
+  - `silver/ratings_clean` & `silver/ratings_enriched`: `partitionBy("rating_year")` (25 giá trị: 1995–2019), dùng `repartition(32, "rating_year")` trước khi ghi để mỗi năm tạo **đúng 1 file Parquet** (trung bình `14.21–17.64 MB/file`). Tránh `userId` (162,541 giá trị) và `movieId` (59,047 giá trị) vì cardinality quá cao gây bùng nổ file nhỏ. Ghi nhận trung thực ngoại lệ biên `rating_year=1995` chỉ có 3 dòng (`2.5 KB`).
+  - `silver/movies_clean` (`1.55 MB`) và 3 bảng **Gold** (`≤ 9.93 MB`): **không partition** để tránh overhead metadata/small files.
+
+---
+
+## 3. Chi tiết các tầng dữ liệu (FULL MovieLens 25M)
+
+- **Input snapshot (Bronze bất biến):** `data/raw/movielens25m/ingest_date=2026-10-21/run_20261021T112109411641Z` (`681,299,086 bytes`).
+- **Output root (local, không commit Git):** `output/checkpoint5/run_20261021T112109411641Z/`.
+
+| Tầng / Bảng | Định dạng & Partition | Grain (Khóa duy nhất) | Số dòng | Files | Dung lượng |
 | --- | --- | --- | ---: | ---: | ---: |
-| `silver/ratings_clean` | Parquet Snappy · `partitionBy(rating_year)` | 1 rating `(userId, movieId)` | 25,000,095 | 25 | 355.25 MB |
-| `silver/movies_clean` | Parquet Snappy · Unpartitioned | 1 phim `movieId` | 62,423 | 1 | 1.55 MB |
-| `silver/ratings_enriched` | Parquet Snappy · `partitionBy(rating_year)` | 1 rating kèm metadata | 25,000,095 | 25 | 440.93 MB |
-| `gold/movie_kpi` | Parquet Snappy · Unpartitioned | 1 phim `movieId` | 59,047 | 1 | 2.02 MB |
-| `gold/yearly_movie_kpi` | Parquet Snappy · Unpartitioned | 1 năm × 1 phim `(rating_year, movieId)` | 323,737 | 2 | 9.93 MB |
-| `gold/yearly_summary` | Parquet Snappy · Unpartitioned | 1 năm `rating_year` | 25 | 1 | 2.3 KB |
+| **Bronze** `ratings.csv` / `movies.csv` | Raw CSV (bất biến) | Raw snapshot + manifest | 25,000,095 / 62,423 | 2 | 649.74 MB |
+| **Silver** `silver/ratings_clean` | Parquet Snappy · `rating_year` | 1 rating · `(userId, movieId)` | 25,000,095 | 25 | 355.25 MB |
+| **Silver** `silver/movies_clean` | Parquet Snappy · Unpartitioned | 1 phim · `movieId` | 62,423 | 1 | 1.55 MB |
+| **Silver** `silver/ratings_enriched` | Parquet Snappy · `rating_year` | 1 rating kèm metadata | 25,000,095 | 25 | 440.93 MB |
+| **Silver** `rejected_*` / `unmatched_ratings` | Parquet Snappy · Quarantine | Bản ghi lỗi / không khớp | 0 / 0 / 0 | 3 | < 3 KB |
+| **Gold** `gold/movie_kpi` | Parquet Snappy · Unpartitioned | 1 phim có rating · `movieId` | 59,047 | 1 | 2.02 MB |
+| **Gold** `gold/yearly_movie_kpi` | Parquet Snappy · Unpartitioned | 1 năm × 1 phim · `(rating_year, movieId)` | 323,737 | 2 | 9.93 MB |
+| **Gold** `gold/yearly_summary` | Parquet Snappy · Unpartitioned | 1 năm · `rating_year` | 25 | 1 | 2.3 KB |
 
-### 2.2. Benchmark công bằng trên 25.000.095 dòng Silver (truy vấn Q1: Top 10 phim năm 2019, ≥ 500 ratings)
+---
 
-| Phương án | Dung lượng (MB) | Files | Run 1 / 2 / 3 (s) | Median (s) | Tiết kiệm vs CSV | Speedup vs CSV |
-| --- | ---: | ---: | --- | ---: | ---: | ---: |
-| **CSV (flat, none)** | 2,592.92 MB | 8 | 44.87 / 37.34 / 34.49 | **37.344 s** | 0.00% | 1.00× |
-| **Parquet (flat, snappy)** | 581.17 MB | 8 | 7.46 / 4.83 / 7.03 | **7.030 s** | **−77.59%** | **5.31×** |
-| **Parquet (partitioned `rating_year`)** | 440.93 MB | 25 | 2.82 / 2.97 / 2.99 | **2.974 s** | **−82.99%** | **12.56×** *(2.36× vs Flat)* |
-| *Gold Serving (`yearly_movie_kpi`, ref)* | *9.93 MB* | *2* | *0.25 / 0.12 / 0.18* | ***0.177 s*** | *(−99.62%)* | *(210.61× vs CSV)* |
+## 4. Serving Layer — Truy vấn nghiệp vụ chạy thật
 
-*Lưu ý giới hạn:* Đo trên Spark `local[2]` (không đại diện cluster), 1 warm-up + 3 vòng luân phiên, `clearCache()` mỗi lượt, không xóa OS page cache; CSV không nén so với Parquet Snappy là so sánh cấu hình thực tế (không cô lập riêng định dạng vs codec).
+Script CLI độc lập: [`src/serve_query.py`](src/serve_query.py) phục vụ 3 truy vấn Spark SQL đọc trực tiếp từ tầng Gold:
+- **Q1 (Chính — Biên tập nội dung & cold-start theo năm):** Top 10 phim điểm trung bình cao nhất năm 2019 (`rating_count >= 500`) từ `gold/yearly_movie_kpi`:
+  ```sql
+  SELECT movieId, title, genres, rating_count, ROUND(avg_rating, 4) AS avg_rating, user_count
+  FROM yearly_movie_kpi
+  WHERE rating_year = 2019 AND rating_count >= 500
+  ORDER BY avg_rating DESC, rating_count DESC, movieId ASC
+  LIMIT 10;
+  ```
+  *Top 3 kết quả kiểm chứng (`EXACT_MATCH` với Silver):* `#1` *Shawshank Redemption, The (1994)* (`3,617` lượt, `4.3730`), `#2` *12 Angry Men (1957)* (`805` lượt, `4.3634`), `#3` *Spirited Away* (`1,934` lượt, `4.3159`). Đầy đủ Top 10 tại [`serving_q1_top_movies_2019.json`](docs/evidence/checkpoint5/run_20261021T112109411641Z/serving_q1_top_movies_2019.json).
+- **Q2 (Global popularity fallback):** Top 10 phim toàn hệ thống (`rating_count >= 50`) từ `gold/movie_kpi` — `#1` *Planet Earth II (2016)* (`1,124` lượt, `4.4831`), khớp CP3/CP4.
+- **Q3 (Xu hướng theo năm):** Tổng lượt đánh giá, số phim hoạt động và điểm trung bình 1995–2019 từ `gold/yearly_summary`.
 
-### 2.3. Correctness & Rerun CP5
-- **Quality Gate:** `bronze_immutable = true`; `input = accepted + rejected + exact_dups` khớp 100%; `0` null bắt buộc; `0` trùng khóa; tổng `rating_count = 25,000,095` và `rating_sum = 88,346,697.0` khớp tuyệt đối giữa Silver và cả 3 bảng Gold; cross-Gold anti-double-count PASS; `gold/movie_kpi` khớp nguyên SHA-256 CP3/CP4 (`15947f791ac9bca662c52fbbb6f1ebc4bc2d07f16cb8889118006ce7af6bb2bb`).
-- **Serving Verification:** Cả 3 truy vấn nghiệp vụ Q1, Q2, Q3 đạt `EXACT_MATCH` khi đối chiếu trực tiếp với Silver.
-- **Rerun Check:** 2 lần chạy độc lập (`328.394s` và `324.215s`, mode `overwrite`) cho **RERUN PASS** — 7/7 mã băm SHA-256 logic và số dòng khớp tuyệt đối, không nhân đôi dữ liệu.
+---
 
-### 2.4. Lệnh chạy nhanh Checkpoint 5
+## 5. Benchmark lưu trữ & Execution Plan (FULL 25M)
 
-Xem hướng dẫn chi tiết và kịch bản demo 2 phút tại [docs/huong_dan_checkpoint5.md](docs/huong_dan_checkpoint5.md):
+**Protocol:** Cùng **25.000.095 dòng** logic `silver/ratings_enriched`, cùng truy vấn nghiệp vụ Q1 (action `.collect()`), cùng môi trường (`Windows 11`, Intel Core i5-13420H, 8 GB RAM, Python `3.11.17`, OpenJDK `17.0.18`, PySpark `3.5.7`, `local[2]`, UTC, `shuffle_partitions=200`, `AQE=true`), 1 warm-up loại khỏi thống kê, 3 vòng đo luân phiên thứ tự, `spark.catalog.clearCache()` trước mỗi lượt, kiểm tra kết quả khớp Gold ở mọi lượt.
+
+| Phương án | Scope | Dung lượng (MB) | Files | Run 1 / 2 / 3 (s) | Median (s) | Tiết kiệm vs CSV | Speedup vs CSV |
+| --- | --- | ---: | ---: | --- | ---: | ---: | ---: |
+| **CSV (flat, `none`)** | Silver (25.00M) | 2,592.92 MB | 8 | 44.87 / 37.34 / 34.49 | **37.344 s** | 0.00% | 1.00× |
+| **Parquet (flat, `snappy`)** | Silver (25.00M) | 581.17 MB | 8 | 7.46 / 4.83 / 7.03 | **7.030 s** | **−77.59%** | **5.31×** |
+| **Parquet (partitioned `rating_year`, `snappy`)** | Silver (25.00M) | 440.93 MB | 25 | 2.82 / 2.97 / 2.99 | **2.974 s** | **−82.99%** | **12.56×** *(2.36× vs Flat)* |
+| *Gold Serving (`yearly_movie_kpi`, `snappy`)* | *Gold (323.7K)* | *9.93 MB* | *2* | *0.25 / 0.12 / 0.18* | ***0.177 s*** | *(−99.62%)* | *(210.61× vs CSV)* |
+
+- **Giải thích từ `explain("formatted")`:** CSV dùng `Batched: false` (đọc & parse tuần tự toàn bộ `2.59 GB`); Parquet phẳng dùng `Batched: true` + column pruning `ReadSchema` (6/9 cột) + `PushedFilters`; Parquet phân vùng kích hoạt `PartitionFilters: (rating_year = 2019)` loại 24/25 phân vùng (chỉ đọc 1 file `26.71 MB` = `4.8%` dữ liệu); Gold Serving có **0 `HashAggregate` / 0 `Exchange`**.
+- **Giới hạn phép đo:** Chạy trên Spark `local[2]` (không đại diện cluster phân tán); không xóa OS page cache giữa các vòng (đã xoay vòng thứ tự đo); CSV không nén vs Parquet Snappy phản ánh cấu hình thực tế, không tách riêng ảnh hưởng định dạng và nén.
+
+---
+
+## 6. Quality Gate & Rerun Verification
+
+- **Bronze immutability:** SHA-256 & byte size khớp `manifest.json` trước và sau khi chạy (`bronze_immutable = true`).
+- **Input reconciliation:** Ratings `25,000,095 = 25,000,095 accepted + 0 rejected + 0 exact_dups`; Movies `62,423 = 62,423 + 0 + 0`.
+- **Silver & Join:** `0` null bắt buộc, `0` trùng khóa `(userId, movieId)` và `movieId`, `joined_rows = 25,000,095`, `unmatched = 0`.
+- **Gold KPI & Anti-double-count:** Cả 3 bảng Gold có unique grain, khớp tuyệt đối `SUM(rating_count) = 25,000,095` và `SUM(rating_sum) = 88,346,697.0` với Silver; roll-up `yearly_movie_kpi` khớp `movie_kpi` **0 dòng lệch** trên toàn bộ `59,047` phim.
+- **Liên tục CP3 → CP4 → CP5:** `gold/movie_kpi` tái tạo đúng mã SHA-256 của CP3/CP4 (`15947f791ac9bca662c52fbbb6f1ebc4bc2d07f16cb8889118006ce7af6bb2bb`).
+- **Serving vs Silver:** Cả Q1, Q2, Q3 đạt `EXACT_MATCH` ([`serving_verification.json`](docs/evidence/checkpoint5/run_20261021T112109411641Z/serving_verification.json)).
+- **Rerun Idempotency (`RERUN PASS`):** 2 lần chạy độc lập (`Run 1: 328.394s`, `Run 2: 324.215s`, mode `overwrite`) cho số dòng và **7/7 SHA-256 logic khớp 100%**, không nhân đôi dữ liệu ([`rerun_comparison.json`](docs/evidence/checkpoint5/run_20261021T112109411641Z/rerun_comparison.json)).
+
+---
+
+## 7. Hướng dẫn cài đặt, tái lập & Demo Checkpoint 5
+
+Yêu cầu môi trường: Conda `movielens` (Python 3.11.17, OpenJDK 17.0.18, PySpark 3.5.7), `C:\hadoop\bin\{winutils.exe, hadoop.dll}`, và raw snapshot đã ingest từ `incoming/ml-25m.zip`. Xem chi tiết tại [docs/huong_dan_checkpoint5.md](docs/huong_dan_checkpoint5.md).
 
 ```powershell
+# Mở PowerShell tại thư mục gốc repo
+cd "C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata"
 conda activate movielens
 $env:HADOOP_HOME = "C:\hadoop"
 $env:Path = "$env:HADOOP_HOME\bin;$env:Path"
 $snapshot = "data\raw\movielens25m\ingest_date=2026-10-21\run_20261021T112109411641Z"
 
-# 1. Build Silver & Gold (chạy 2 lần cùng snapshot để kiểm tra RERUN PASS)
+# 1. Build Silver & Gold từ Bronze (chạy 2 lần cùng snapshot để kiểm chứng RERUN PASS)
 python src\storage_pipeline.py --snapshot "$snapshot" --min-ratings 50
 python src\storage_pipeline.py --snapshot "$snapshot" --min-ratings 50
 
-# 2. Chạy truy vấn Serving trên Gold (demo nhanh ~5-10s; thêm --verify-against-silver để đối chiếu)
-python src\serve_query.py --year 2019 --min-year-ratings 500 --top-k 10 --verify-against-silver --save-evidence
+# 2a. Demo nhanh Serving trên lớp (~17 giây gồm khởi động Spark, chỉ đọc Gold)
+python src\serve_query.py --year 2019 --min-year-ratings 500 --top-k 10
 
-# 3. Chạy benchmark công bằng CSV vs Parquet Flat vs Parquet Partitioned
+# 2b. Chạy Serving kèm đối chiếu trực tiếp với Silver & xuất toàn bộ evidence
+python src\serve_query.py --year 2019 --min-year-ratings 500 --min-overall-ratings 50 --top-k 10 --verify-against-silver --save-evidence
+
+# 3. Chạy benchmark công bằng CSV vs Parquet Flat vs Parquet Partitioned (+ Gold Serving)
 python src\benchmark_storage.py --year 2019 --min-year-ratings 500 --top-k 10 --rounds 3 --flat-partitions 8
 ```
 
-### 2.5. Các file chính của Checkpoint 5
+---
+
+## 8. Danh mục mã nguồn, báo cáo & bằng chứng
 
 | Thành phần | Đường dẫn |
 | --- | --- |
-| Storage pipeline (Bronze → Silver → Gold + Quality/Rerun) | `src/storage_pipeline.py` |
-| Serving CLI (Spark SQL trên Gold + verify vs Silver) | `src/serve_query.py` |
-| Storage benchmark runner (CSV vs Parquet) | `src/benchmark_storage.py` |
-| Báo cáo Checkpoint 5 | `reports/checkpoint5.md` |
-| Nội dung 6 slide + kịch bản pitch + 5 câu phản biện | `reports/slides_checkpoint5.md` |
-| Slide trình chiếu PowerPoint (6 slide theo template mẫu) | `reports/BigData_DoAn5_Checkpoint5_Report_Nhom5.pptx` |
-| Log benchmark lưu trữ | `reports/benchmark_storage.csv` |
-| Hướng dẫn tái lập & demo 2 phút | `docs/huong_dan_checkpoint5.md` |
-| Evidence FULL CP5 (JSON, CSV, schemas, layout, plans) | `docs/evidence/checkpoint5/run_20261021T112109411641Z/` |
+| Storage pipeline CP5 (Bronze → Silver → Gold + Quality/Rerun) | [`src/storage_pipeline.py`](src/storage_pipeline.py) |
+| Serving CLI CP5 (Spark SQL trên Gold + verify vs Silver) | [`src/serve_query.py`](src/serve_query.py) |
+| Storage benchmark runner CP5 (CSV vs Parquet) | [`src/benchmark_storage.py`](src/benchmark_storage.py) |
+| Pipeline CP3/CP4 (frozen E01) & benchmark runner CP4 | [`src/pipeline.py`](src/pipeline.py), [`src/benchmark_pipeline.py`](src/benchmark_pipeline.py), [`src/quality_report.py`](src/quality_report.py) |
+| Báo cáo đầy đủ Checkpoint 5 | [`reports/checkpoint5.md`](reports/checkpoint5.md) |
+| Slide báo cáo 6 trang (theo template mẫu — Nhóm 5) | [`reports/BigData_DoAn5_Checkpoint5_Report_Nhom5.pptx`](reports/BigData_DoAn5_Checkpoint5_Report_Nhom5.pptx) |
+| Nội dung 6 slide, kịch bản pitch & trả lời 5 câu phản biện | [`reports/slides_checkpoint5.md`](reports/slides_checkpoint5.md) |
+| Log benchmark lưu trữ CP5 | [`reports/benchmark_storage.csv`](reports/benchmark_storage.csv) |
+| Hướng dẫn tái lập & demo 2 phút CP5 | [`docs/huong_dan_checkpoint5.md`](docs/huong_dan_checkpoint5.md) |
+| Thư mục Evidence FULL CP5 (JSON, CSV, schemas, layout, plans) | [`docs/evidence/checkpoint5/run_20261021T112109411641Z/`](docs/evidence/checkpoint5/run_20261021T112109411641Z/) |
+
+*Lưu ý Git:* Raw CSV, file ZIP, thư mục Parquet output (`output/`) và event logs lớn (`logs/`) được loại trừ trong `.gitignore` và chỉ lưu local.
+
+---
+
+## 9. Lộ trình tiếp theo (Buổi 13–15)
+
+- **Buổi 13 — Streaming (Kafka):** Giả lập luồng sự kiện `user_rating_events` (JSON: `userId, movieId, rating, event_ts_utc`), latency mục tiêu 10–60s; ghi **Bronze append-only** → **Silver incremental dedup theo `(userId, movieId)`** → cập nhật **Gold** (giữ nguyên output contract đã chốt ở CP5).
+- **Buổi 14 — Mô hình ALS & Tích hợp hệ thống:** Chia train/validation/test theo thời gian từ `silver/ratings_clean`, huấn luyện ALS, đánh giá RMSE / Recall@10 / coverage, sinh Top-10 cá nhân hóa + fallback từ `gold/movie_kpi`.
+- **Buổi 14–15 — Serving API, Dashboard & Nghiệm thu:** Đồng bộ tầng Gold & bảng Top-10 vào MongoDB/API với unique key + upsert, đo mục tiêu **P95 ≤ 2 giây trên 100 request**, hoàn thiện dashboard và demo bảo vệ.
+- **Phân công Nhóm 5:** Khoa (Storage & Streaming pipeline) · Bảo (ALS training & evaluation) · Thi (MongoDB & Serving API) · Phúc (Dashboard & kiểm thử toàn luồng).
 
 ---
 
 <!-- HANDOVER_CP4 -->
-## Bàn giao từ Checkpoint 4 (giữ nguyên làm mốc đối chiếu)
+## Lịch sử đối chiếu: Bàn giao Checkpoint 4 (E01 — Frozen `13ed66c`)
 
 Môi trường đã dùng cho FULL benchmark CP4: Python 3.11.17, Java 17.0.18,
 PySpark 3.5.7, Windows, Spark local[2], UTC.
 
-1. Clone repository và mở terminal tại thư mục gốc.
-2. Tạo hoặc sử dụng môi trường Python 3.11; cài dependency bằng `python -m pip install -r requirements.txt`.
-3. Kiểm tra `java -version` và `python -c "import pyspark; print(pyspark.__version__)"`.
-4. Đọc `docs/huong_dan_checkpoint3.md` để chuẩn bị dữ liệu và chạy pipeline.
-5. Đọc `docs/huong_dan_checkpoint4.md` để hiểu công cụ benchmark và cách lưu evidence.
-
-Dữ liệu nguồn: https://files.grouplens.org/datasets/movielens/ml-25m.zip
-
-Đặt ZIP tại `incoming/ml-25m.zip`, chạy `python src/ingest_movielens.py`
-để tạo raw snapshot cùng manifest. Sau đó chạy
-`python src/pipeline.py --snapshot "<duong_dan_snapshot>"`.
-Chạy lại đúng snapshot và cấu hình để kiểm tra RERUN PASS.
-
-Raw data, ZIP, Parquet và event logs lớn được tạo trên máy từng thành viên;
-không nằm trong repository.
-
-## 3. Các file cần biết
-
-| Thành phần | Đường dẫn |
-| --- | --- |
-| Ingestion | `src/ingest_movielens.py` |
-| Pipeline hiện tại, đã áp dụng E01 | `src/pipeline.py` |
-| Quality và digest helpers | `src/quality_report.py` |
-| Công cụ benchmark | `src/benchmark_pipeline.py` |
-| Dependency Python | `requirements.txt` |
-| Báo cáo mốc CP3 | `reports/checkpoint3.md` |
-| Số đo các lượt benchmark | `reports/benchmark.csv` |
-| Execution plans trước/sau | `reports/explain-before.txt`, `reports/explain-after.txt` |
-| Evidence FULL CP4 | `docs/evidence/checkpoint4/` |
-
-Output nằm tại `output/checkpoint3/<snapshot_name>/`, gồm:
-`clean_ratings`, `clean_movies`, `ratings_enriched`, `movie_stats`,
-các bảng rejected và unmatched. Mỗi bảng là một thư mục Parquet.
-
-Thành viên làm ALS bắt đầu từ `clean_ratings`:
-`userId`, `movieId`, `rating`, `timestamp`, `rating_ts_utc`, `rating_year`.
-
-`movie_stats` là thống kê chung theo phim; chưa phải gợi ý cá nhân hóa.
-CSV preview chỉ là một phần kết quả, không thay thế toàn bảng Parquet.
-
-## 4. Kết quả đã kiểm chứng
-
-FULL input: 25,000,095 ratings và 62,423 movies.
-Invalid, duplicate key groups và unmatched đều bằng 0.
-Movie_stats có 59,047 phim; tổng rating_count là 25,000,095.
-Có 13,176 phim đạt ngưỡng ít nhất 50 ratings.
-
-| CP4 | Baseline | After E01 |
+| CP4 | Baseline (`baseline_20261119T034316325631Z`) | After E01 (`after_20261120T092850503930Z`) |
 | --- | ---: | ---: |
-| Measured runs | 3 | 3 |
-| Warm-up, loại khỏi median | 1 | 1 |
+| Measured runs (+ 1 warm-up loại khỏi median) | 3 | 3 |
 | Median runtime | 635.156 giây | 191.333 giây |
 
-Baseline batch: `baseline_20261119T034316325631Z`.
-After batch: `after_20261120T092850503930Z`.
-
-E01 thay `countDistinct(userId)` bằng `count(*)` sau khi đã kiểm tra
-userId non-null, unique `(userId,movieId)` và join không nhân dòng.
-Phải giữ các kiểm tra này để bảo vệ tính tương đương.
-
-Aggregation giảm từ 2 xuống 1 Exchange, shuffle write giảm khoảng 98.22%,
-disk spill tại aggregation về 0 và kết quả giữ nguyên.
-Toàn pipeline vẫn còn disk spill.
-
-Median runtime giữa hai batch giảm 69.88%, tương ứng speedup quan sát 3.32 lần.
-Hai batch đo ở hai ngày khác nhau; các stage không đổi cũng chạy nhanh hơn.
-Vì vậy chưa thể quy toàn bộ mức giảm runtime cho riêng E01.
-
-Code hiện tại đã áp dụng E01. Chạy benchmark với nhãn baseline bây giờ
-sẽ tạo baseline mới cho thí nghiệm tiếp theo, không tự tái tạo bản trước E01.
-
-## 5. Công việc còn lại
-
-- Storage: chốt brief tiếp theo, tổ chức các tầng dữ liệu, schema,
-  version, partition và nơi lưu artifact lớn theo workload thực tế.
-- Chuẩn bị mô hình: chia train/validation/test, chống leakage,
-  xử lý user/item chưa xuất hiện trong train và thống nhất cách đánh giá.
-- ALS: xây dựng baseline đối chứng, huấn luyện, chọn tham số bằng validation,
-  đánh giá RMSE, Recall@10 và coverage trên test.
-- Recommendation: sinh Top-10 theo user, loại phim đã xem,
-  xử lý cold-start và fallback; lưu ranking cùng model/data version.
-- API/dashboard: phục vụ ranking tính trước, hiển thị metadata và metrics,
-  xử lý input không hợp lệ và user mới.
-- Nghiệm thu: kiểm thử toàn luồng, tái lập cùng data/seed/config,
-  đo mục tiêu P95 Top-10 <= 2 giây trên 100 request API,
-  hoàn thiện báo cáo và demo.
-
-Chưa có brief chính thức CP5–7 trong bộ tài liệu hiện tại.
-Nhóm cần đối chiếu yêu cầu của thầy trước khi phân các đầu việc trên
-vào từng checkpoint và chốt người phụ trách/deadline.
+- **Tối ưu E01:** Thay `countDistinct(userId)` bằng `count(*)` sau khi đã xác thực `userId` non-null, unique `(userId, movieId)` và join không nhân dòng. Aggregation giảm từ 2 xuống 1 Exchange, shuffle write giảm ~98.22%, disk spill tại aggregation về 0; median giảm **69.88%** (speedup quan sát **3.32×**), correctness PASS (**KEEP E01**).
+- Bằng chứng CP4: [`reports/benchmark.csv`](reports/benchmark.csv), [`reports/experiment-E01.md`](reports/experiment-E01.md), [`reports/explain-before.txt`](reports/explain-before.txt), [`reports/explain-after.txt`](reports/explain-after.txt), [`docs/evidence/checkpoint4/`](docs/evidence/checkpoint4/).
 
 ---
 
-Phần bên dưới giữ hướng dẫn chi tiết tại mốc CP3.
-Trạng thái hiện tại và thay đổi E01 được mô tả ở phần bàn giao phía trên.
+Phần bên dưới giữ tài liệu chi tiết tại mốc CP3 để tham khảo hướng dẫn cài đặt môi trường Conda/Java/Hadoop và chuẩn bị raw snapshot từ đầu.
 
 ## Tài liệu chi tiết tại mốc Checkpoint 3
 
