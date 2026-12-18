@@ -1,0 +1,31 @@
+== Physical Plan ==
+TakeOrderedAndProject (5)
++- * Project (4)
+   +- * Filter (3)
+      +- * ColumnarToRow (2)
+         +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [8]: [rating_year#0, movieId#1, title#2, genres#3, rating_count#4L, rating_sum#5, avg_rating#6, user_count#7L]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/LOQ/OneDrive/Máy tính/BIGDATA/movielens-bigdata/output/checkpoint5/run_20261021T112109411641Z/gold/yearly_movie_kpi]
+PushedFilters: [IsNotNull(rating_year), IsNotNull(rating_count), EqualTo(rating_year,2019), GreaterThanOrEqual(rating_count,500)]
+ReadSchema: struct<rating_year:int,movieId:int,title:string,genres:string,rating_count:bigint,rating_sum:double,avg_rating:double,user_count:bigint>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [8]: [rating_year#0, movieId#1, title#2, genres#3, rating_count#4L, rating_sum#5, avg_rating#6, user_count#7L]
+
+(3) Filter [codegen id : 1]
+Input [8]: [rating_year#0, movieId#1, title#2, genres#3, rating_count#4L, rating_sum#5, avg_rating#6, user_count#7L]
+Condition : (((isnotnull(rating_year#0) AND isnotnull(rating_count#4L)) AND (rating_year#0 = 2019)) AND (rating_count#4L >= 500))
+
+(4) Project [codegen id : 1]
+Output [8]: [movieId#1, title#2, genres#3, rating_count#4L, rating_sum#5, round(avg_rating#6, 4) AS avg_rating_rounded#44, avg_rating#6, user_count#7L]
+Input [8]: [rating_year#0, movieId#1, title#2, genres#3, rating_count#4L, rating_sum#5, avg_rating#6, user_count#7L]
+
+(5) TakeOrderedAndProject
+Input [8]: [movieId#1, title#2, genres#3, rating_count#4L, rating_sum#5, avg_rating_rounded#44, avg_rating#6, user_count#7L]
+Arguments: 10, [avg_rating#6 DESC NULLS LAST, rating_count#4L DESC NULLS LAST, movieId#1 ASC NULLS FIRST], [movieId#1, title#2, genres#3, rating_count#4L, rating_sum#5, avg_rating_rounded#44, avg_rating#6, user_count#7L]
+
+

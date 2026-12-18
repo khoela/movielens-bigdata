@@ -1,11 +1,11 @@
-﻿﻿<!-- HANDOVER_CP4 -->
+﻿﻿<!-- HANDOVER_CP5 -->
 # Hệ thống gợi ý phim MovieLens 25M
 
-**Trạng thái: đã hoàn thành 4/7 checkpoint.**
-Cập nhật bàn giao: 21/11/2026.
+**Trạng thái: đã hoàn thành 5/7 checkpoint.**
+Cập nhật bàn giao: 18/12/2026.
 
-Hiện đã hoàn thành nền tảng dữ liệu và benchmark tối ưu Spark.
-ALS, Top-10 cá nhân hóa, API và dashboard là các phần cần triển khai tiếp.
+Hiện đã hoàn thành nền tảng dữ liệu (CP1–CP3), benchmark tối ưu Spark E01 (CP4), và **kiến trúc lưu trữ Medallion 4 tầng Bronze–Silver–Gold–Serving kèm benchmark CSV vs Parquet & kiểm chứng rerun (CP5)** trên đầy đủ **25.000.095 ratings** và **62.423 movies**.
+Streaming (Buổi 13), ALS, Top-10 cá nhân hóa, API và dashboard là các phần triển khai tiếp.
 
 ## 1. Phần đã hoàn thành
 
@@ -15,10 +15,82 @@ ALS, Top-10 cá nhân hóa, API và dashboard là các phần cần triển khai
 | CP2 | Ingest ZIP, raw snapshot, manifest, checksum, kiểm đếm và kiểm tra ingestion rerun |
 | CP3 | Explicit schema, quality, dedup, uniqueness, UTC, left join, Parquet, movie_stats và processing rerun PASS |
 | CP4 | Benchmark baseline/after, warm-up và 3 measured runs mỗi cấu hình; tối ưu E01; correctness PASS; KEEP E01 |
+| **CP5** | **Kiến trúc 4 tầng Bronze (raw bất biến) → Silver (Parquet Snappy, `partitionBy(rating_year)`) → Gold (3 bảng KPI) → Serving (Spark SQL CLI); benchmark CSV vs Parquet Flat vs Parquet Partitioned (giảm 82.99% dung lượng, speedup 12.56× trên Silver; Gold serving 0.177s); Quality Gate & RERUN PASS** |
 
-## 2. Thành viên tiếp nhận bắt đầu ở đâu?
+## 2. Kết quả Checkpoint 5 (Storage & Serving — FULL 25M)
 
-Môi trường đã dùng cho FULL benchmark: Python 3.11.17, Java 17.0.18,
+- **Pipeline CP4 được đóng băng (freeze):** `src/pipeline.py` và `src/benchmark_pipeline.py` giữ nguyên không thay đổi từ commit `13ed66c`.
+- **Input snapshot (Bronze bất biến):** `data/raw/movielens25m/ingest_date=2026-10-21/run_20261021T112109411641Z` (681,299,086 bytes; xác minh SHA-256 trước và sau chạy).
+- **Môi trường đo:** Intel Core i5-13420H (8C/12T), 8 GB RAM, Windows 11, Python 3.11.17, Java 17.0.18, PySpark 3.5.7, Spark `local[2]`, UTC, `shuffle_partitions=200`, `AQE=true`.
+
+### 2.1. Tầng lưu trữ & dung lượng thực tế (`output/checkpoint5/run_20261021T112109411641Z/`)
+
+| Tầng / Bảng | Bố cục & Partition | Grain | Số dòng | Files | Dung lượng |
+| --- | --- | --- | ---: | ---: | ---: |
+| `silver/ratings_clean` | Parquet Snappy · `partitionBy(rating_year)` | 1 rating `(userId, movieId)` | 25,000,095 | 25 | 355.25 MB |
+| `silver/movies_clean` | Parquet Snappy · Unpartitioned | 1 phim `movieId` | 62,423 | 1 | 1.55 MB |
+| `silver/ratings_enriched` | Parquet Snappy · `partitionBy(rating_year)` | 1 rating kèm metadata | 25,000,095 | 25 | 440.93 MB |
+| `gold/movie_kpi` | Parquet Snappy · Unpartitioned | 1 phim `movieId` | 59,047 | 1 | 2.02 MB |
+| `gold/yearly_movie_kpi` | Parquet Snappy · Unpartitioned | 1 năm × 1 phim `(rating_year, movieId)` | 323,737 | 2 | 9.93 MB |
+| `gold/yearly_summary` | Parquet Snappy · Unpartitioned | 1 năm `rating_year` | 25 | 1 | 2.3 KB |
+
+### 2.2. Benchmark công bằng trên 25.000.095 dòng Silver (truy vấn Q1: Top 10 phim năm 2019, ≥ 500 ratings)
+
+| Phương án | Dung lượng (MB) | Files | Run 1 / 2 / 3 (s) | Median (s) | Tiết kiệm vs CSV | Speedup vs CSV |
+| --- | ---: | ---: | --- | ---: | ---: | ---: |
+| **CSV (flat, none)** | 2,592.92 MB | 8 | 44.87 / 37.34 / 34.49 | **37.344 s** | 0.00% | 1.00× |
+| **Parquet (flat, snappy)** | 581.17 MB | 8 | 7.46 / 4.83 / 7.03 | **7.030 s** | **−77.59%** | **5.31×** |
+| **Parquet (partitioned `rating_year`)** | 440.93 MB | 25 | 2.82 / 2.97 / 2.99 | **2.974 s** | **−82.99%** | **12.56×** *(2.36× vs Flat)* |
+| *Gold Serving (`yearly_movie_kpi`, ref)* | *9.93 MB* | *2* | *0.25 / 0.12 / 0.18* | ***0.177 s*** | *(−99.62%)* | *(210.61× vs CSV)* |
+
+*Lưu ý giới hạn:* Đo trên Spark `local[2]` (không đại diện cluster), 1 warm-up + 3 vòng luân phiên, `clearCache()` mỗi lượt, không xóa OS page cache; CSV không nén so với Parquet Snappy là so sánh cấu hình thực tế (không cô lập riêng định dạng vs codec).
+
+### 2.3. Correctness & Rerun CP5
+- **Quality Gate:** `bronze_immutable = true`; `input = accepted + rejected + exact_dups` khớp 100%; `0` null bắt buộc; `0` trùng khóa; tổng `rating_count = 25,000,095` và `rating_sum = 88,346,697.0` khớp tuyệt đối giữa Silver và cả 3 bảng Gold; cross-Gold anti-double-count PASS; `gold/movie_kpi` khớp nguyên SHA-256 CP3/CP4 (`15947f791ac9bca662c52fbbb6f1ebc4bc2d07f16cb8889118006ce7af6bb2bb`).
+- **Serving Verification:** Cả 3 truy vấn nghiệp vụ Q1, Q2, Q3 đạt `EXACT_MATCH` khi đối chiếu trực tiếp với Silver.
+- **Rerun Check:** 2 lần chạy độc lập (`328.394s` và `324.215s`, mode `overwrite`) cho **RERUN PASS** — 7/7 mã băm SHA-256 logic và số dòng khớp tuyệt đối, không nhân đôi dữ liệu.
+
+### 2.4. Lệnh chạy nhanh Checkpoint 5
+
+Xem hướng dẫn chi tiết và kịch bản demo 2 phút tại [docs/huong_dan_checkpoint5.md](docs/huong_dan_checkpoint5.md):
+
+```powershell
+conda activate movielens
+$env:HADOOP_HOME = "C:\hadoop"
+$env:Path = "$env:HADOOP_HOME\bin;$env:Path"
+$snapshot = "data\raw\movielens25m\ingest_date=2026-10-21\run_20261021T112109411641Z"
+
+# 1. Build Silver & Gold (chạy 2 lần cùng snapshot để kiểm tra RERUN PASS)
+python src\storage_pipeline.py --snapshot "$snapshot" --min-ratings 50
+python src\storage_pipeline.py --snapshot "$snapshot" --min-ratings 50
+
+# 2. Chạy truy vấn Serving trên Gold (demo nhanh ~5-10s; thêm --verify-against-silver để đối chiếu)
+python src\serve_query.py --year 2019 --min-year-ratings 500 --top-k 10 --verify-against-silver --save-evidence
+
+# 3. Chạy benchmark công bằng CSV vs Parquet Flat vs Parquet Partitioned
+python src\benchmark_storage.py --year 2019 --min-year-ratings 500 --top-k 10 --rounds 3 --flat-partitions 8
+```
+
+### 2.5. Các file chính của Checkpoint 5
+
+| Thành phần | Đường dẫn |
+| --- | --- |
+| Storage pipeline (Bronze → Silver → Gold + Quality/Rerun) | `src/storage_pipeline.py` |
+| Serving CLI (Spark SQL trên Gold + verify vs Silver) | `src/serve_query.py` |
+| Storage benchmark runner (CSV vs Parquet) | `src/benchmark_storage.py` |
+| Báo cáo Checkpoint 5 | `reports/checkpoint5.md` |
+| Nội dung 6 slide + kịch bản pitch + 5 câu phản biện | `reports/slides_checkpoint5.md` |
+| Slide trình chiếu PowerPoint (6 slide) | `reports/Checkpoint5_Storage_Serving.pptx` |
+| Log benchmark lưu trữ | `reports/benchmark_storage.csv` |
+| Hướng dẫn tái lập & demo 2 phút | `docs/huong_dan_checkpoint5.md` |
+| Evidence FULL CP5 (JSON, CSV, schemas, layout, plans) | `docs/evidence/checkpoint5/run_20261021T112109411641Z/` |
+
+---
+
+<!-- HANDOVER_CP4 -->
+## Bàn giao từ Checkpoint 4 (giữ nguyên làm mốc đối chiếu)
+
+Môi trường đã dùng cho FULL benchmark CP4: Python 3.11.17, Java 17.0.18,
 PySpark 3.5.7, Windows, Spark local[2], UTC.
 
 1. Clone repository và mở terminal tại thư mục gốc.

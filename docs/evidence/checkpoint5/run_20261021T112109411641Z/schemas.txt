@@ -1,0 +1,80 @@
+=== bronze_ratings_raw ===
+root
+ |-- userId: integer (nullable = true)
+ |-- movieId: integer (nullable = true)
+ |-- rating: double (nullable = true)
+ |-- timestamp: long (nullable = true)
+ |-- _corrupt_record: string (nullable = true)
+
+
+=== bronze_movies_raw ===
+root
+ |-- movieId: integer (nullable = true)
+ |-- title: string (nullable = true)
+ |-- genres: string (nullable = true)
+ |-- _corrupt_record: string (nullable = true)
+
+
+=== silver_ratings_clean ===
+root
+ |-- userId: integer (nullable = true)
+ |-- movieId: integer (nullable = true)
+ |-- rating: double (nullable = true)
+ |-- timestamp: long (nullable = true)
+ |-- rating_ts_utc: timestamp (nullable = true)
+ |-- rating_year: integer (nullable = true)
+
+
+=== silver_movies_clean ===
+root
+ |-- movieId: integer (nullable = true)
+ |-- title: string (nullable = true)
+ |-- genres: string (nullable = true)
+
+
+=== silver_ratings_enriched ===
+root
+ |-- movieId: integer (nullable = true)
+ |-- userId: integer (nullable = true)
+ |-- rating: double (nullable = true)
+ |-- timestamp: long (nullable = true)
+ |-- rating_ts_utc: timestamp (nullable = true)
+ |-- title: string (nullable = true)
+ |-- genres: string (nullable = true)
+ |-- has_metadata: boolean (nullable = true)
+ |-- rating_year: integer (nullable = true)
+
+
+=== gold_movie_kpi ===
+root
+ |-- movieId: integer (nullable = true)
+ |-- title: string (nullable = true)
+ |-- genres: string (nullable = true)
+ |-- rating_count: long (nullable = true)
+ |-- rating_sum: double (nullable = true)
+ |-- avg_rating: double (nullable = true)
+ |-- user_count: long (nullable = true)
+ |-- first_rating_year: integer (nullable = true)
+ |-- last_rating_year: integer (nullable = true)
+
+
+=== gold_yearly_movie_kpi ===
+root
+ |-- rating_year: integer (nullable = true)
+ |-- movieId: integer (nullable = true)
+ |-- title: string (nullable = true)
+ |-- genres: string (nullable = true)
+ |-- rating_count: long (nullable = true)
+ |-- rating_sum: double (nullable = true)
+ |-- avg_rating: double (nullable = true)
+ |-- user_count: long (nullable = true)
+
+
+=== gold_yearly_summary ===
+root
+ |-- rating_year: integer (nullable = true)
+ |-- total_ratings: long (nullable = true)
+ |-- distinct_movies: long (nullable = true)
+ |-- rating_sum: double (nullable = true)
+ |-- avg_rating: double (nullable = true)
+

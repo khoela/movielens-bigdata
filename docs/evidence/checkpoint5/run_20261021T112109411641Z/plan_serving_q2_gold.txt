@@ -1,0 +1,31 @@
+== Physical Plan ==
+TakeOrderedAndProject (5)
++- * Project (4)
+   +- * Filter (3)
+      +- * ColumnarToRow (2)
+         +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [9]: [movieId#16, title#17, genres#18, rating_count#19L, rating_sum#20, avg_rating#21, user_count#22L, first_rating_year#23, last_rating_year#24]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/LOQ/OneDrive/Máy tính/BIGDATA/movielens-bigdata/output/checkpoint5/run_20261021T112109411641Z/gold/movie_kpi]
+PushedFilters: [IsNotNull(rating_count), GreaterThanOrEqual(rating_count,50)]
+ReadSchema: struct<movieId:int,title:string,genres:string,rating_count:bigint,rating_sum:double,avg_rating:double,user_count:bigint,first_rating_year:int,last_rating_year:int>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [9]: [movieId#16, title#17, genres#18, rating_count#19L, rating_sum#20, avg_rating#21, user_count#22L, first_rating_year#23, last_rating_year#24]
+
+(3) Filter [codegen id : 1]
+Input [9]: [movieId#16, title#17, genres#18, rating_count#19L, rating_sum#20, avg_rating#21, user_count#22L, first_rating_year#23, last_rating_year#24]
+Condition : (isnotnull(rating_count#19L) AND (rating_count#19L >= 50))
+
+(4) Project [codegen id : 1]
+Output [10]: [movieId#16, title#17, genres#18, rating_count#19L, rating_sum#20, round(avg_rating#21, 4) AS avg_rating_rounded#53, avg_rating#21, user_count#22L, first_rating_year#23, last_rating_year#24]
+Input [9]: [movieId#16, title#17, genres#18, rating_count#19L, rating_sum#20, avg_rating#21, user_count#22L, first_rating_year#23, last_rating_year#24]
+
+(5) TakeOrderedAndProject
+Input [10]: [movieId#16, title#17, genres#18, rating_count#19L, rating_sum#20, avg_rating_rounded#53, avg_rating#21, user_count#22L, first_rating_year#23, last_rating_year#24]
+Arguments: 10, [avg_rating#21 DESC NULLS LAST, rating_count#19L DESC NULLS LAST, movieId#16 ASC NULLS FIRST], [movieId#16, title#17, genres#18, rating_count#19L, rating_sum#20, avg_rating_rounded#53, avg_rating#21, user_count#22L, first_rating_year#23, last_rating_year#24]
+
+

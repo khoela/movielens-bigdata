@@ -1,0 +1,45 @@
+{
+  "snapshot": "C:\\Users\\LOQ\\OneDrive\\Máy tính\\BIGDATA\\movielens-bigdata\\data\\raw\\movielens25m\\ingest_date=2026-10-21\\run_20261021T112109411641Z",
+  "run_1_started_at_utc": "2026-12-18T05:16:13.390019+00:00",
+  "run_1_runtime_seconds": 328.394,
+  "run_2_started_at_utc": "2026-12-18T05:22:12.549394+00:00",
+  "checks": {
+    "quality_equal": true,
+    "digests_equal": true,
+    "row_counts_equal": true
+  },
+  "result": "PASS",
+  "run_1_digests": {
+    "silver_ratings_by_year_sha256": "15f6a944b1c42581f5fba736be512a8a44f4d464a036cc3f2fb8dd9c5f76066e",
+    "silver_movies_sha256": "62620ed84b76ff7c2190a525a3e397998e44b62dec2b353619b4b021edbda581",
+    "gold_movie_kpi_sha256": "26b993659a1aa2388dbd4a6ac721bc17bb600976223daf593f88a35f38ef64f9",
+    "gold_yearly_movie_kpi_sha256": "7cb06f4b32ae33e0a76639a705b554776c801cee071cfc4adb0d61eafc4a39c0",
+    "gold_yearly_summary_sha256": "50426918486e4171dda2744c607235d4b18d9bb1afb6ec2fb777b18373bc114f",
+    "cp3_cp4_movie_stats_compat_sha256": "15947f791ac9bca662c52fbbb6f1ebc4bc2d07f16cb8889118006ce7af6bb2bb",
+    "schemas_sha256": "a1d71c3c53573df39112a6fdbf52a0898766a8b88b06cd445fb3fbd87ebd5d5f"
+  },
+  "run_2_digests": {
+    "silver_ratings_by_year_sha256": "15f6a944b1c42581f5fba736be512a8a44f4d464a036cc3f2fb8dd9c5f76066e",
+    "silver_movies_sha256": "62620ed84b76ff7c2190a525a3e397998e44b62dec2b353619b4b021edbda581",
+    "gold_movie_kpi_sha256": "26b993659a1aa2388dbd4a6ac721bc17bb600976223daf593f88a35f38ef64f9",
+    "gold_yearly_movie_kpi_sha256": "7cb06f4b32ae33e0a76639a705b554776c801cee071cfc4adb0d61eafc4a39c0",
+    "gold_yearly_summary_sha256": "50426918486e4171dda2744c607235d4b18d9bb1afb6ec2fb777b18373bc114f",
+    "cp3_cp4_movie_stats_compat_sha256": "15947f791ac9bca662c52fbbb6f1ebc4bc2d07f16cb8889118006ce7af6bb2bb",
+    "schemas_sha256": "a1d71c3c53573df39112a6fdbf52a0898766a8b88b06cd445fb3fbd87ebd5d5f"
+  },
+  "run_1_row_counts": {
+    "silver_ratings_clean": 25000095,
+    "silver_movies_clean": 62423,
+    "gold_movie_kpi": 59047,
+    "gold_yearly_movie_kpi": 323737,
+    "gold_yearly_summary": 25
+  },
+  "run_2_row_counts": {
+    "silver_ratings_clean": 25000095,
+    "silver_movies_clean": 62423,
+    "gold_movie_kpi": 59047,
+    "gold_yearly_movie_kpi": 323737,
+    "gold_yearly_summary": 25
+  },
+  "run_2_runtime_seconds": 324.215
+}

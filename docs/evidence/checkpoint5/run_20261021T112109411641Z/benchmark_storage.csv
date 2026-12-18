@@ -1,0 +1,17 @@
+scope,format,round,warmup,seconds,bytes,files,avg_file_bytes,codec
+silver_storage_benchmark,csv_flat,0,True,49.888289,2718872833,8,339859104.12,"none (uncompressed CSV, RFC-4180 quote/escape)"
+silver_storage_benchmark,parquet_flat,0,True,11.062296,609404298,8,76175537.25,"snappy (flat, 8 files)"
+silver_storage_benchmark,parquet_partitioned,0,True,2.751772,462345457,25,18493818.28,"snappy (partitionBy rating_year, 1 file/year)"
+gold_serving_reference,gold_yearly_movie_kpi,0,True,0.119949,10416755,2,5208377.5,snappy (pre-aggregated Gold mart)
+silver_storage_benchmark,csv_flat,1,False,44.868463,2718872833,8,339859104.12,"none (uncompressed CSV, RFC-4180 quote/escape)"
+silver_storage_benchmark,parquet_flat,1,False,7.461304,609404298,8,76175537.25,"snappy (flat, 8 files)"
+silver_storage_benchmark,parquet_partitioned,1,False,2.820651,462345457,25,18493818.28,"snappy (partitionBy rating_year, 1 file/year)"
+gold_serving_reference,gold_yearly_movie_kpi,1,False,0.254891,10416755,2,5208377.5,snappy (pre-aggregated Gold mart)
+silver_storage_benchmark,parquet_flat,2,False,4.833086,609404298,8,76175537.25,"snappy (flat, 8 files)"
+silver_storage_benchmark,parquet_partitioned,2,False,2.974057,462345457,25,18493818.28,"snappy (partitionBy rating_year, 1 file/year)"
+silver_storage_benchmark,csv_flat,2,False,37.34427,2718872833,8,339859104.12,"none (uncompressed CSV, RFC-4180 quote/escape)"
+gold_serving_reference,gold_yearly_movie_kpi,2,False,0.116217,10416755,2,5208377.5,snappy (pre-aggregated Gold mart)
+silver_storage_benchmark,parquet_partitioned,3,False,2.987175,462345457,25,18493818.28,"snappy (partitionBy rating_year, 1 file/year)"
+silver_storage_benchmark,csv_flat,3,False,34.490473,2718872833,8,339859104.12,"none (uncompressed CSV, RFC-4180 quote/escape)"
+silver_storage_benchmark,parquet_flat,3,False,7.030072,609404298,8,76175537.25,"snappy (flat, 8 files)"
+gold_serving_reference,gold_yearly_movie_kpi,3,False,0.177313,10416755,2,5208377.5,snappy (pre-aggregated Gold mart)

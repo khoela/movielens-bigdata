@@ -1,0 +1,58 @@
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- TakeOrderedAndProject (8)
+   +- Filter (7)
+      +- HashAggregate (6)
+         +- Exchange (5)
+            +- HashAggregate (4)
+               +- Project (3)
+                  +- Filter (2)
+                     +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [6]: [movieId#249, rating#251, title#254, genres#255, has_metadata#256, rating_year#257]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/LOQ/OneDrive/Máy tính/BIGDATA/movielens-bigdata/output/checkpoint5/run_20261021T112109411641Z/benchmark/parquet_flat]
+PushedFilters: [IsNotNull(rating_year), IsNotNull(has_metadata), EqualTo(rating_year,2019), EqualTo(has_metadata,true)]
+ReadSchema: struct<movieId:int,rating:double,title:string,genres:string,has_metadata:boolean,rating_year:int>
+
+(2) Filter
+Input [6]: [movieId#249, rating#251, title#254, genres#255, has_metadata#256, rating_year#257]
+Condition : (((isnotnull(rating_year#257) AND isnotnull(has_metadata#256)) AND (rating_year#257 = 2019)) AND has_metadata#256)
+
+(3) Project
+Output [4]: [movieId#249, rating#251, title#254, genres#255]
+Input [6]: [movieId#249, rating#251, title#254, genres#255, has_metadata#256, rating_year#257]
+
+(4) HashAggregate
+Input [4]: [movieId#249, rating#251, title#254, genres#255]
+Keys [3]: [movieId#249, title#254, genres#255]
+Functions [3]: [partial_count(1), partial_sum(rating#251), partial_avg(rating#251)]
+Aggregate Attributes [4]: [count#301L, sum#302, sum#303, count#304L]
+Results [7]: [movieId#249, title#254, genres#255, count#305L, sum#306, sum#307, count#308L]
+
+(5) Exchange
+Input [7]: [movieId#249, title#254, genres#255, count#305L, sum#306, sum#307, count#308L]
+Arguments: hashpartitioning(movieId#249, title#254, genres#255, 200), ENSURE_REQUIREMENTS, [plan_id=298]
+
+(6) HashAggregate
+Input [7]: [movieId#249, title#254, genres#255, count#305L, sum#306, sum#307, count#308L]
+Keys [3]: [movieId#249, title#254, genres#255]
+Functions [3]: [count(1), sum(rating#251), avg(rating#251)]
+Aggregate Attributes [3]: [count(1)#286L, sum(rating#251)#288, avg(rating#251)#290]
+Results [7]: [movieId#249, title#254, genres#255, count(1)#286L AS rating_count#287L, sum(rating#251)#288 AS rating_sum#289, avg(rating#251)#290 AS avg_rating#291, count(1)#286L AS user_count#293L]
+
+(7) Filter
+Input [7]: [movieId#249, title#254, genres#255, rating_count#287L, rating_sum#289, avg_rating#291, user_count#293L]
+Condition : (rating_count#287L >= 500)
+
+(8) TakeOrderedAndProject
+Input [7]: [movieId#249, title#254, genres#255, rating_count#287L, rating_sum#289, avg_rating#291, user_count#293L]
+Arguments: 10, [avg_rating#291 DESC NULLS LAST, rating_count#287L DESC NULLS LAST, movieId#249 ASC NULLS FIRST], [movieId#249, title#254, genres#255, rating_count#287L, rating_sum#289, avg_rating#291, user_count#293L]
+
+(9) AdaptiveSparkPlan
+Output [7]: [movieId#249, title#254, genres#255, rating_count#287L, rating_sum#289, avg_rating#291, user_count#293L]
+Arguments: isFinalPlan=false
+
+

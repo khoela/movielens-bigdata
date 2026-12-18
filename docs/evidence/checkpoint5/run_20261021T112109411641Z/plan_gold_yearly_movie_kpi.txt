@@ -1,0 +1,48 @@
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [6]: [movieId#494, rating#496, title#499, genres#500, has_metadata#501, rating_year#502]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/LOQ/OneDrive/Máy tính/BIGDATA/movielens-bigdata/output/checkpoint5/run_20261021T112109411641Z/silver/ratings_enriched]
+PushedFilters: [IsNotNull(has_metadata), EqualTo(has_metadata,true)]
+ReadSchema: struct<movieId:int,rating:double,title:string,genres:string,has_metadata:boolean>
+
+(2) Filter
+Input [6]: [movieId#494, rating#496, title#499, genres#500, has_metadata#501, rating_year#502]
+Condition : (isnotnull(has_metadata#501) AND has_metadata#501)
+
+(3) Project
+Output [5]: [movieId#494, rating#496, title#499, genres#500, rating_year#502]
+Input [6]: [movieId#494, rating#496, title#499, genres#500, has_metadata#501, rating_year#502]
+
+(4) HashAggregate
+Input [5]: [movieId#494, rating#496, title#499, genres#500, rating_year#502]
+Keys [4]: [rating_year#502, movieId#494, title#499, genres#500]
+Functions [3]: [partial_count(1), partial_sum(rating#496), partial_avg(rating#496)]
+Aggregate Attributes [4]: [count#645L, sum#646, sum#647, count#648L]
+Results [8]: [rating_year#502, movieId#494, title#499, genres#500, count#649L, sum#650, sum#651, count#652L]
+
+(5) Exchange
+Input [8]: [rating_year#502, movieId#494, title#499, genres#500, count#649L, sum#650, sum#651, count#652L]
+Arguments: hashpartitioning(rating_year#502, movieId#494, title#499, genres#500, 200), ENSURE_REQUIREMENTS, [plan_id=1191]
+
+(6) HashAggregate
+Input [8]: [rating_year#502, movieId#494, title#499, genres#500, count#649L, sum#650, sum#651, count#652L]
+Keys [4]: [rating_year#502, movieId#494, title#499, genres#500]
+Functions [3]: [count(1), sum(rating#496), avg(rating#496)]
+Aggregate Attributes [3]: [count(1)#629L, sum(rating#496)#631, avg(rating#496)#633]
+Results [8]: [rating_year#502, movieId#494, title#499, genres#500, count(1)#629L AS rating_count#630L, sum(rating#496)#631 AS rating_sum#632, avg(rating#496)#633 AS avg_rating#634, count(1)#629L AS user_count#636L]
+
+(7) AdaptiveSparkPlan
+Output [8]: [rating_year#502, movieId#494, title#499, genres#500, rating_count#630L, rating_sum#632, avg_rating#634, user_count#636L]
+Arguments: isFinalPlan=false
+
+

@@ -1,0 +1,128 @@
+{
+  "measured_at_utc": "2026-12-18T05:48:42.656253+00:00",
+  "snapshot_name": "run_20261021T112109411641Z",
+  "silver_logical_rows": 25000095,
+  "query": {
+    "id": "Q1_top_movies_by_year",
+    "rating_year": 2019,
+    "min_year_ratings": 500,
+    "top_k": 10,
+    "action": "collect()",
+    "all_runs_verified_equal_to_gold": true
+  },
+  "prepare_times": {
+    "write_csv_flat_s": 97.776,
+    "write_parquet_flat_s": 99.096
+  },
+  "variants": {
+    "csv_flat": {
+      "scope": "silver_storage_benchmark",
+      "codec": "none (uncompressed CSV, RFC-4180 quote/escape)",
+      "bytes": 2718872833,
+      "mb": 2592.9192,
+      "files": 8,
+      "avg_file_bytes": 339859104.12,
+      "min_file_bytes": 339811994,
+      "max_file_bytes": 339916621,
+      "warmup_s": 49.888289,
+      "runs_s": [
+        44.868463,
+        37.34427,
+        34.490473
+      ],
+      "median_s": 37.34427,
+      "min_s": 34.490473,
+      "max_s": 44.868463,
+      "storage_saving_pct_vs_csv": 0.0,
+      "speedup_vs_csv": 1.0
+    },
+    "parquet_flat": {
+      "scope": "silver_storage_benchmark",
+      "codec": "snappy (flat, 8 files)",
+      "bytes": 609404298,
+      "mb": 581.1732,
+      "files": 8,
+      "avg_file_bytes": 76175537.25,
+      "min_file_bytes": 76150171,
+      "max_file_bytes": 76199920,
+      "warmup_s": 11.062296,
+      "runs_s": [
+        7.461304,
+        4.833086,
+        7.030072
+      ],
+      "median_s": 7.030072,
+      "min_s": 4.833086,
+      "max_s": 7.461304,
+      "storage_saving_pct_vs_csv": 77.59,
+      "speedup_vs_csv": 5.31
+    },
+    "parquet_partitioned": {
+      "scope": "silver_storage_benchmark",
+      "codec": "snappy (partitionBy rating_year, 1 file/year)",
+      "bytes": 462345457,
+      "mb": 440.927,
+      "files": 25,
+      "avg_file_bytes": 18493818.28,
+      "min_file_bytes": 2568,
+      "max_file_bytes": 32887561,
+      "warmup_s": 2.751772,
+      "runs_s": [
+        2.820651,
+        2.974057,
+        2.987175
+      ],
+      "median_s": 2.974057,
+      "min_s": 2.820651,
+      "max_s": 2.987175,
+      "storage_saving_pct_vs_csv": 82.99,
+      "speedup_vs_csv": 12.56
+    },
+    "gold_yearly_movie_kpi": {
+      "scope": "gold_serving_reference",
+      "codec": "snappy (pre-aggregated Gold mart)",
+      "bytes": 10416755,
+      "mb": 9.9342,
+      "files": 2,
+      "avg_file_bytes": 5208377.5,
+      "min_file_bytes": 5153868,
+      "max_file_bytes": 5262887,
+      "warmup_s": 0.119949,
+      "runs_s": [
+        0.254891,
+        0.116217,
+        0.177313
+      ],
+      "median_s": 0.177313,
+      "min_s": 0.116217,
+      "max_s": 0.254891,
+      "storage_saving_pct_vs_csv": 99.62,
+      "speedup_vs_csv": 210.61
+    }
+  },
+  "comparisons": {
+    "parquet_flat_storage_saving_pct_vs_csv": 77.59,
+    "parquet_partitioned_storage_saving_pct_vs_csv": 82.99,
+    "parquet_flat_speedup_vs_csv": 5.31,
+    "parquet_partitioned_speedup_vs_csv": 12.56,
+    "parquet_partitioned_speedup_vs_parquet_flat": 2.36,
+    "gold_serving_speedup_vs_csv": 210.61,
+    "gold_serving_speedup_vs_parquet_partitioned": 16.77
+  },
+  "environment": {
+    "spark": "3.5.7",
+    "python": "3.11.17",
+    "java": "17.0.18",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "master": "local[2]",
+    "timezone": "UTC",
+    "shuffle_partitions": "200",
+    "adaptive_enabled": "true",
+    "driver_memory": "1g (default)",
+    "flat_upstream_partitions": 8,
+    "rounds": 3,
+    "warmup_runs_per_variant": 1,
+    "cache_policy": "spark.catalog.clearCache() before every run; no DataFrame cached; OS page cache not dropped",
+    "limitations": "Chạy Spark local[2] trên 1 máy Windows; không đại diện cluster phân tán. OS page cache không bị xóa giữa các lượt (đã luân phiên thứ tự chạy để giảm thiên lệch). CSV không nén (none) so với Parquet Snappy phản ánh cấu hình thực tế, không cô lập riêng ảnh hưởng của định dạng cột và thuật toán nén. Partitioned Parquet khác thêm bố cục thư mục và số file (25 file vs 8 file)."
+  }
+}

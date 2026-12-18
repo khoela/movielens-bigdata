@@ -1,0 +1,146 @@
+{
+  "query_id": "Q2_top_movies_overall",
+  "user_persona": "Dịch vụ gợi ý phim (global popularity fallback cho user mới)",
+  "business_question": "Top 10 phim có điểm trung bình cao nhất toàn hệ thống (tối thiểu 50 lượt đánh giá)",
+  "source_table": "gold/movie_kpi",
+  "snapshot_name": "run_20261021T112109411641Z",
+  "executed_at_utc": "2026-12-18T05:28:00.767523+00:00",
+  "filters": {
+    "min_overall_ratings": 50,
+    "top_k": 10
+  },
+  "units": {
+    "rating_count": "lượt đánh giá",
+    "rating_sum": "tổng điểm (bội số 0.5)",
+    "avg_rating": "điểm trung bình (thang 0.5–5.0)",
+    "user_count": "người dùng duy nhất",
+    "first_rating_year": "năm UTC",
+    "last_rating_year": "năm UTC"
+  },
+  "sql": "SELECT movieId, title, genres, rating_count, rating_sum, ROUND(avg_rating, 4) AS avg_rating_rounded, avg_rating, user_count, first_rating_year, last_rating_year FROM movie_kpi WHERE rating_count >= 50 ORDER BY avg_rating DESC, rating_count DESC, movieId ASC LIMIT 10",
+  "elapsed_seconds": 0.3809,
+  "verified_against_silver": true,
+  "row_count": 10,
+  "rows": [
+    {
+      "movieId": 171011,
+      "title": "Planet Earth II (2016)",
+      "genres": "Documentary",
+      "rating_count": 1124,
+      "rating_sum": 5039.0,
+      "avg_rating_rounded": 4.4831,
+      "avg_rating": 4.483096085409253,
+      "user_count": 1124,
+      "first_rating_year": 2017,
+      "last_rating_year": 2019
+    },
+    {
+      "movieId": 159817,
+      "title": "Planet Earth (2006)",
+      "genres": "Documentary",
+      "rating_count": 1747,
+      "rating_sum": 7800.0,
+      "avg_rating_rounded": 4.4648,
+      "avg_rating": 4.464796794504865,
+      "user_count": 1747,
+      "first_rating_year": 2016,
+      "last_rating_year": 2019
+    },
+    {
+      "movieId": 318,
+      "title": "Shawshank Redemption, The (1994)",
+      "genres": "Crime|Drama",
+      "rating_count": 81482,
+      "rating_sum": 359627.0,
+      "avg_rating_rounded": 4.4136,
+      "avg_rating": 4.413576004516335,
+      "user_count": 81482,
+      "first_rating_year": 1996,
+      "last_rating_year": 2019
+    },
+    {
+      "movieId": 170705,
+      "title": "Band of Brothers (2001)",
+      "genres": "Action|Drama|War",
+      "rating_count": 1356,
+      "rating_sum": 5964.5,
+      "avg_rating_rounded": 4.3986,
+      "avg_rating": 4.398598820058997,
+      "user_count": 1356,
+      "first_rating_year": 2017,
+      "last_rating_year": 2019
+    },
+    {
+      "movieId": 171495,
+      "title": "Cosmos",
+      "genres": "(no genres listed)",
+      "rating_count": 277,
+      "rating_sum": 1198.5,
+      "avg_rating_rounded": 4.3267,
+      "avg_rating": 4.3267148014440435,
+      "user_count": 277,
+      "first_rating_year": 2017,
+      "last_rating_year": 2019
+    },
+    {
+      "movieId": 858,
+      "title": "Godfather, The (1972)",
+      "genres": "Crime|Drama",
+      "rating_count": 52498,
+      "rating_sum": 227019.0,
+      "avg_rating_rounded": 4.3243,
+      "avg_rating": 4.324336165187245,
+      "user_count": 52498,
+      "first_rating_year": 1996,
+      "last_rating_year": 2019
+    },
+    {
+      "movieId": 179135,
+      "title": "Blue Planet II (2017)",
+      "genres": "Documentary",
+      "rating_count": 659,
+      "rating_sum": 2827.0,
+      "avg_rating_rounded": 4.2898,
+      "avg_rating": 4.289833080424886,
+      "user_count": 659,
+      "first_rating_year": 2017,
+      "last_rating_year": 2019
+    },
+    {
+      "movieId": 50,
+      "title": "Usual Suspects, The (1995)",
+      "genres": "Crime|Mystery|Thriller",
+      "rating_count": 55366,
+      "rating_sum": 237207.5,
+      "avg_rating_rounded": 4.2844,
+      "avg_rating": 4.284353213163313,
+      "user_count": 55366,
+      "first_rating_year": 1996,
+      "last_rating_year": 2019
+    },
+    {
+      "movieId": 198185,
+      "title": "Twin Peaks (1989)",
+      "genres": "Drama|Mystery",
+      "rating_count": 288,
+      "rating_sum": 1229.0,
+      "avg_rating_rounded": 4.2674,
+      "avg_rating": 4.267361111111111,
+      "user_count": 288,
+      "first_rating_year": 2019,
+      "last_rating_year": 2019
+    },
+    {
+      "movieId": 1221,
+      "title": "Godfather: Part II, The (1974)",
+      "genres": "Crime|Drama",
+      "rating_count": 34188,
+      "rating_sum": 145701.0,
+      "avg_rating_rounded": 4.2618,
+      "avg_rating": 4.2617585117585115,
+      "user_count": 34188,
+      "first_rating_year": 1996,
+      "last_rating_year": 2019
+    }
+  ]
+}

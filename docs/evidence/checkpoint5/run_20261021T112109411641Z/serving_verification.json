@@ -1,0 +1,19 @@
+{
+  "verified_at_utc": "2026-12-18T05:41:27.323283+00:00",
+  "q1_gold_vs_silver": {
+    "pass": true,
+    "detail": "EXACT_MATCH",
+    "rows": 10
+  },
+  "q2_gold_vs_silver": {
+    "pass": true,
+    "detail": "EXACT_MATCH",
+    "rows": 10
+  },
+  "q3_gold_vs_silver": {
+    "pass": true,
+    "detail": "EXACT_MATCH",
+    "rows": 25
+  },
+  "all_pass": true
+}

@@ -1,0 +1,69 @@
+Output root: C:\Users\LOQ\OneDrive\Máy tính\BIGDATA\movielens-bigdata\output\checkpoint5\run_20261021T112109411641Z
+========================================================================================
+Layer / Table                       Files     Total Bytes  Size (MB)  Avg File (MB)
+----------------------------------------------------------------------------------------
+silver/ratings_clean                   25     372,508,354     355.25          14.21
+silver/movies_clean                     1       1,629,975       1.55           1.55
+silver/ratings_enriched                25     462,345,457     440.93          17.64
+silver/rejected_ratings                 1             766       0.00           0.00
+silver/rejected_movies                  1             691       0.00           0.00
+silver/unmatched_ratings                1           1,006       0.00           0.00
+gold/movie_kpi                          1       2,118,327       2.02           2.02
+gold/yearly_movie_kpi                   2      10,416,755       9.93           4.97
+gold/yearly_summary                     1           2,309       0.00           0.00
+
+--- Partition breakdown: silver/ratings_clean (25 partitions) ---
+Partition               Files          Bytes  Size (MB)
+rating_year=1995            1          1,636      0.002
+rating_year=1996            1     20,223,692     19.287
+rating_year=1997            1      8,803,745      8.396
+rating_year=1998            1      3,665,012      3.495
+rating_year=1999            1     14,392,782     13.726
+rating_year=2000            1     23,726,470     22.627
+rating_year=2001            1     15,059,898     14.362
+rating_year=2002            1     11,239,668     10.719
+rating_year=2003            1     13,780,258     13.142
+rating_year=2004            1     15,841,429     15.108
+rating_year=2005            1     24,159,991     23.041
+rating_year=2006            1     15,912,971     15.176
+rating_year=2007            1     14,351,774     13.687
+rating_year=2008            1     15,670,870     14.945
+rating_year=2009            1     12,717,411     12.128
+rating_year=2010            1     12,589,127     12.006
+rating_year=2011            1     10,825,658     10.324
+rating_year=2012            1     10,080,628      9.614
+rating_year=2013            1      8,284,660      7.901
+rating_year=2014            1      7,716,397      7.359
+rating_year=2015            1     24,374,571     23.245
+rating_year=2016            1     26,137,018     24.926
+rating_year=2017            1     25,236,299     24.067
+rating_year=2018            1     19,824,067     18.906
+rating_year=2019            1     17,892,322     17.063
+
+--- Partition breakdown: silver/ratings_enriched (25 partitions) ---
+Partition               Files          Bytes  Size (MB)
+rating_year=1995            1          2,568      0.002
+rating_year=1996            1     24,210,943     23.089
+rating_year=1997            1     10,471,923      9.987
+rating_year=1998            1      4,426,880      4.222
+rating_year=1999            1     17,273,987     16.474
+rating_year=2000            1     28,793,258     27.459
+rating_year=2001            1     18,088,736     17.251
+rating_year=2002            1     13,600,985     12.971
+rating_year=2003            1     16,583,431     15.815
+rating_year=2004            1     19,040,689     18.159
+rating_year=2005            1     29,404,449     28.042
+rating_year=2006            1     19,175,011     18.287
+rating_year=2007            1     17,328,956     16.526
+rating_year=2008            1     18,944,499     18.067
+rating_year=2009            1     15,449,584     14.734
+rating_year=2010            1     15,336,297     14.626
+rating_year=2011            1     13,173,503     12.563
+rating_year=2012            1     12,333,773     11.762
+rating_year=2013            1     10,421,319      9.938
+rating_year=2014            1      9,596,910      9.152
+rating_year=2015            1     30,162,069     28.765
+rating_year=2016            1     32,887,561     31.364
+rating_year=2017            1     31,569,052     30.107
+rating_year=2018            1     26,061,264     24.854
+rating_year=2019            1     28,007,810     26.710

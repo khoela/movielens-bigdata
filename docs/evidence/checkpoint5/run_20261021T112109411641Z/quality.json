@@ -1,0 +1,100 @@
+{
+  "bronze_immutable": true,
+  "ratings": {
+    "input_rows": 25000095,
+    "parse_error": 0,
+    "invalid_userId": 0,
+    "invalid_movieId": 0,
+    "invalid_rating": 0,
+    "invalid_timestamp": 0,
+    "invalid_rows": 0,
+    "null_userId": 0,
+    "null_movieId": 0,
+    "null_rating": 0,
+    "null_timestamp": 0,
+    "valid_rows_before_dedup": 25000095,
+    "clean_rows": 25000095,
+    "rejected_rows_persisted": 0,
+    "exact_duplicates_removed": 0,
+    "duplicate_key_groups": 0
+  },
+  "movies": {
+    "input_rows": 62423,
+    "parse_error": 0,
+    "invalid_movieId": 0,
+    "empty_title": 0,
+    "empty_genres": 0,
+    "invalid_rows": 0,
+    "null_movieId": 0,
+    "null_title": 0,
+    "null_genres": 0,
+    "valid_rows_before_dedup": 62423,
+    "clean_rows": 62423,
+    "rejected_rows_persisted": 0,
+    "exact_duplicates_removed": 0,
+    "duplicate_key_groups": 0
+  },
+  "silver_null_checks": {
+    "ratings_clean": {
+      "userId": 0,
+      "movieId": 0,
+      "rating": 0,
+      "timestamp": 0,
+      "rating_ts_utc": 0,
+      "rating_year": 0
+    },
+    "movies_clean": {
+      "movieId": 0,
+      "title": 0,
+      "genres": 0
+    }
+  },
+  "join": {
+    "joined_rows": 25000095,
+    "unmatched_rows": 0,
+    "matched_rows": 25000095,
+    "unmatched_rate_pct": 0.0,
+    "matched_rating_sum": 88346697.0
+  },
+  "gold": {
+    "movie_kpi": {
+      "grain": "1 row = 1 rated movie (movieId)",
+      "rows": 59047,
+      "distinct_keys": 59047,
+      "unique_key_pass": true,
+      "total_rating_count": 25000095,
+      "total_rating_sum": 88346697.0,
+      "eligible_movies_min50": 13176,
+      "reconciles_with_silver": true
+    },
+    "yearly_movie_kpi": {
+      "grain": "1 row = 1 rating_year x 1 movieId",
+      "rows": 323737,
+      "distinct_keys": 323737,
+      "unique_key_pass": true,
+      "total_rating_count": 25000095,
+      "total_rating_sum": 88346697.0,
+      "reconciles_with_silver": true,
+      "reconciles_with_movie_kpi_by_movieId": true
+    },
+    "yearly_summary": {
+      "grain": "1 row = 1 rating_year",
+      "rows": 25,
+      "distinct_years": 25,
+      "unique_key_pass": true,
+      "total_ratings": 25000095,
+      "total_rating_sum": 88346697.0,
+      "reconciles_with_silver_per_year": true
+    },
+    "cp3_cp4_movie_stats_continuity_pass": true
+  },
+  "logical_digests": {
+    "silver_ratings_by_year_sha256": "15f6a944b1c42581f5fba736be512a8a44f4d464a036cc3f2fb8dd9c5f76066e",
+    "silver_movies_sha256": "62620ed84b76ff7c2190a525a3e397998e44b62dec2b353619b4b021edbda581",
+    "gold_movie_kpi_sha256": "26b993659a1aa2388dbd4a6ac721bc17bb600976223daf593f88a35f38ef64f9",
+    "gold_yearly_movie_kpi_sha256": "7cb06f4b32ae33e0a76639a705b554776c801cee071cfc4adb0d61eafc4a39c0",
+    "gold_yearly_summary_sha256": "50426918486e4171dda2744c607235d4b18d9bb1afb6ec2fb777b18373bc114f",
+    "cp3_cp4_movie_stats_compat_sha256": "15947f791ac9bca662c52fbbb6f1ebc4bc2d07f16cb8889118006ce7af6bb2bb",
+    "schemas_sha256": "a1d71c3c53573df39112a6fdbf52a0898766a8b88b06cd445fb3fbd87ebd5d5f"
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "query_id": "Q3_yearly_rating_trend",
+  "user_persona": "Product Analyst / Quản trị hệ thống gợi ý",
+  "business_question": "Xu hướng tổng lượt đánh giá, số phim hoạt động và điểm trung bình theo từng năm (1995–2019)",
+  "source_table": "gold/yearly_summary",
+  "snapshot_name": "run_20261021T112109411641Z",
+  "executed_at_utc": "2026-12-18T05:28:00.767523+00:00",
+  "filters": {},
+  "units": {
+    "rating_year": "năm UTC",
+    "total_ratings": "lượt đánh giá",
+    "distinct_movies": "phim được đánh giá",
+    "rating_sum": "tổng điểm",
+    "avg_rating": "điểm trung bình (thang 0.5–5.0)"
+  },
+  "sql": "SELECT rating_year, total_ratings, distinct_movies, rating_sum, ROUND(avg_rating, 4) AS avg_rating_rounded, avg_rating FROM yearly_summary ORDER BY rating_year ASC",
+  "elapsed_seconds": 1.0764,
+  "verified_against_silver": true,
+  "row_count": 25,
+  "rows": [
+    {
+      "rating_year": 1995,
+      "total_ratings": 3,
+      "distinct_movies": 3,
+      "rating_sum": 11.0,
+      "avg_rating_rounded": 3.6667,
+      "avg_rating": 3.6666666666666665
+    },
+    {
+      "rating_year": 1996,
+      "total_ratings": 1430093,
+      "distinct_movies": 1383,
+      "rating_sum": 5070681.0,
+      "avg_rating_rounded": 3.5457,
+      "avg_rating": 3.5457001747438803
+    },
+    {
+      "rating_year": 1997,
+      "total_ratings": 626202,
+      "distinct_movies": 1672,
+      "rating_sum": 2246603.0,
+      "avg_rating_rounded": 3.5877,
+      "avg_rating": 3.587665002666871
+    },
+    {
+      "rating_year": 1998,
+      "total_ratings": 272099,
+      "distinct_movies": 2295,
+      "rating_sum": 955827.0,
+      "avg_rating_rounded": 3.5128,
+      "avg_rating": 3.5127913002252855
+    },
+    {
+      "rating_year": 1999,
+      "total_ratings": 1059080,
+      "distinct_movies": 3026,
+      "rating_sum": 3830508.0,
+      "avg_rating_rounded": 3.6168,
+      "avg_rating": 3.616825924387204
+    },
+    {
+      "rating_year": 2000,
+      "total_ratings": 1735398,
+      "distinct_movies": 3861,
+      "rating_sum": 6204161.0,
+      "avg_rating_rounded": 3.5751,
+      "avg_rating": 3.575065201181516
+    },
+    {
+      "rating_year": 2001,
+      "total_ratings": 1058750,
+      "distinct_movies": 4712,
+      "rating_sum": 3739882.0,
+      "avg_rating_rounded": 3.5324,
+      "avg_rating": 3.532356080283353
+    },
+    {
+      "rating_year": 2002,
+      "total_ratings": 776654,
+      "distinct_movies": 5722,
+      "rating_sum": 2707194.0,
+      "avg_rating_rounded": 3.4857,
+      "avg_rating": 3.4857143592899797
+    },
+    {
+      "rating_year": 2003,
+      "total_ratings": 920295,
+      "distinct_movies": 6806,
+      "rating_sum": 3199844.0,
+      "avg_rating_rounded": 3.477,
+      "avg_rating": 3.4769764043051414
+    },
+    {
+      "rating_year": 2004,
+      "total_ratings": 1048116,
+      "distinct_movies": 7980,
+      "rating_sum": 3595844.5,
+      "avg_rating_rounded": 3.4308,
+      "avg_rating": 3.43076959038885
+    },
+    {
+      "rating_year": 2005,
+      "total_ratings": 1613550,
+      "distinct_movies": 8438,
+      "rating_sum": 5540172.5,
+      "avg_rating_rounded": 3.4335,
+      "avg_rating": 3.433530104428124
+    },
+    {
+      "rating_year": 2006,
+      "total_ratings": 1038458,
+      "distinct_movies": 8771,
+      "rating_sum": 3599990.5,
+      "avg_rating_rounded": 3.4667,
+      "avg_rating": 3.4666693308732754
+    },
+    {
+      "rating_year": 2007,
+      "total_ratings": 931432,
+      "distinct_movies": 9272,
+      "rating_sum": 3234255.5,
+      "avg_rating_rounded": 3.4723,
+      "avg_rating": 3.4723474177395666
+    },
+    {
+      "rating_year": 2008,
+      "total_ratings": 1018001,
+      "distinct_movies": 9928,
+      "rating_sum": 3601769.5,
+      "avg_rating_rounded": 3.5381,
+      "avg_rating": 3.5380805126910486
+    },
+    {
+      "rating_year": 2009,
+      "total_ratings": 810127,
+      "distinct_movies": 11606,
+      "rating_sum": 2840069.0,
+      "avg_rating_rounded": 3.5057,
+      "avg_rating": 3.505708364244125
+    },
+    {
+      "rating_year": 2010,
+      "total_ratings": 792436,
+      "distinct_movies": 13202,
+      "rating_sum": 2795777.5,
+      "avg_rating_rounded": 3.5281,
+      "avg_rating": 3.5280798701724807
+    },
+    {
+      "rating_year": 2011,
+      "total_ratings": 676498,
+      "distinct_movies": 14188,
+      "rating_sum": 2404902.0,
+      "avg_rating_rounded": 3.5549,
+      "avg_rating": 3.5549284698550476
+    },
+    {
+      "rating_year": 2012,
+      "total_ratings": 635208,
+      "distinct_movies": 14047,
+      "rating_sum": 2296072.0,
+      "avg_rating_rounded": 3.6147,
+      "avg_rating": 3.614677397010113
+    },
+    {
+      "rating_year": 2013,
+      "total_ratings": 515684,
+      "distinct_movies": 14407,
+      "rating_sum": 1883579.0,
+      "avg_rating_rounded": 3.6526,
+      "avg_rating": 3.652583752840887
+    },
+    {
+      "rating_year": 2014,
+      "total_ratings": 478270,
+      "distinct_movies": 15147,
+      "rating_sum": 1727016.0,
+      "avg_rating_rounded": 3.611,
+      "avg_rating": 3.6109645179501118
+    },
+    {
+      "rating_year": 2015,
+      "total_ratings": 1604971,
+      "distinct_movies": 25216,
+      "rating_sum": 5708508.5,
+      "avg_rating_rounded": 3.5568,
+      "avg_rating": 3.5567673808436413
+    },
+    {
+      "rating_year": 2016,
+      "total_ratings": 1757440,
+      "distinct_movies": 30847,
+      "rating_sum": 6205848.5,
+      "avg_rating_rounded": 3.5312,
+      "avg_rating": 3.5311865554442825
+    },
+    {
+      "rating_year": 2017,
+      "total_ratings": 1689935,
+      "distinct_movies": 33902,
+      "rating_sum": 5992689.5,
+      "avg_rating_rounded": 3.5461,
+      "avg_rating": 3.546106507055005
+    },
+    {
+      "rating_year": 2018,
+      "total_ratings": 1310761,
+      "distinct_movies": 35877,
+      "rating_sum": 4671604.0,
+      "avg_rating_rounded": 3.564,
+      "avg_rating": 3.564039515975834
+    },
+    {
+      "rating_year": 2019,
+      "total_ratings": 1200634,
+      "distinct_movies": 41429,
+      "rating_sum": 4293887.5,
+      "avg_rating_rounded": 3.5764,
+      "avg_rating": 3.5763500783752584
+    }
+  ]
+}
